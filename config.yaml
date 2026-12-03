@@ -1,0 +1,58 @@
+# Central experiment configuration. Values marked "calibrate" are filled
+# from results/channel_params.csv after stage 2.
+
+paths:
+  aerpaw_raw: data/raw
+  aerpaw_csv: data/processed/a2a.csv
+  dem: data/dem/chimyon_srtm30.tif
+  results: results
+  figures: figures
+
+terrain:
+  bbox: {lon_min: 69.95, lat_min: 41.48, lon_max: 70.12, lat_max: 41.62}   # Chimgan–Charvak
+  area_m: [3000, 3000]          # simulation square cut from the DEM
+  diffraction: itu_p526_single_edge
+
+channel:                        # calibrate
+  freq_ghz: 3.4
+  pl_exponent: null
+  p0_db: null
+  shadowing_sigma_db: null
+  shadowing_dcorr_m: null
+  rician_k_db: null
+  noise_dbm: -95
+  tx_power_dbm: 20
+  gps_sigma_m: 3
+
+estimator:
+  window: 5                     # HELLO samples per link
+  ewma_alpha: 0.3
+  pdr_stable: 0.9
+  snr_margin_enter_db: 6        # hysteresis: enter Degrading
+  snr_margin_exit_db: 8         # hysteresis: return to Stable
+  slope_threshold_db_s: -1.0
+  missed_hellos_broken: 3       # k
+  good_hellos_recovered: 3      # m
+
+hello:
+  t_min_s: 0.2
+  t_max_s: 3.0
+  switch_time_s: 0.3            # tau_sw
+  epsilon: 0.05                 # target miss probability (z = 1.645)
+  recovering_growth: 1.5
+
+simulation:
+  dt_s: 0.1
+  duration_s: 300
+  seeds: 20
+  n_uav: [5, 10, 20, 30]
+  speed_mps: [5, 10, 15, 20]
+  altitude_m: [50, 120]
+  mobility: [zigzag, rwp, gauss_markov]
+  terrain_mode: [flat, mountain]
+
+traffic:
+  status_rate_hz: 1.0
+  urgent_rate_hz: 0.2           # Poisson
+  sources: [2, 4]
+  ground_stations: 1

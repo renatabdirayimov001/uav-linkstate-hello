@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.ipynb_checkpoints/
+
+# Large data (download separately, see data/README.md)
+data/raw/*
+!data/raw/.gitkeep
+data/dem/*
+!data/dem/.gitkeep
+*.tif
+*.tiff
+*.tar.gz
+*.zip
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
