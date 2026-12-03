@@ -1,7 +1,8 @@
 """Calibrate the air-to-air channel from the AERPAW measurements.
 
-Input : data/processed/a2a.csv with columns
-        time (s), d (3D distance, m), prx_db (received power, dBm or dB)
+Input : data/raw/a2a.csv from the AERPAW A2A dataset (columns time_s,
+        uav2uav_dist, received_power_dbm), or data/processed/a2a.csv with
+        columns time, d, prx_db
 Output: results/channel_params.csv, figures/channel_calibration.png
 
 Model : Prx(d) = P0 - 10 n log10(d / 1 m) + X_sigma, plus Rician small-scale fading.
@@ -11,11 +12,14 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-IN_CSV = "data/processed/a2a.csv"
+import os
+
+IN_CSV = "data/raw/a2a.csv" if os.path.exists("data/raw/a2a.csv") else "data/processed/a2a.csv"
+RENAME = {"time_s": "time", "uav2uav_dist": "d", "received_power_dbm": "prx_db"}
 MIN_DIST_M = 5.0          # drop near-field samples
 WIN = 50                  # samples per window for the Rician K estimate
 
-df = pd.read_csv(IN_CSV).dropna(subset=["d", "prx_db"])
+df = pd.read_csv(IN_CSV).rename(columns=RENAME).dropna(subset=["d", "prx_db"])
 df = df[df.d > MIN_DIST_M].sort_values("time").reset_index(drop=True)
 
 # 1) Log-distance path loss
