@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from estimator.link_state import BROKEN, DEGRADING, STABLE
+from estimator.link_state import BROKEN, DEGRADING, RECOVERING, STABLE
 from sim.channel import Channel, TerrainMap
 from sim.mobility import MODELS
 
@@ -75,15 +75,25 @@ class Simulator:
         return np.c_[xy, ground + h]
 
     def believed_up(self, rx, tx):
+        """Usable for forwarding. Proactive methods keep Recovering links as a last resort
+        (high cost) instead of discarding them."""
         e = self.est.get((rx, tx))
-        return e is not None and e.state in UP_STATES
+        if e is None:
+            return False
+        if e.state in UP_STATES:
+            return True
+        return bool(self.method.get("proactive")) and e.state == RECOVERING
 
     def etx_weight(self, rx, tx):
         h = self.rx_hist.get((rx, tx))
         pdr = np.mean(h) if h else 0.0
         w = 1.0 / max(pdr, 0.05) ** 2                    # ETX with symmetric-link assumption
-        if self.method.get("proactive") and self.est[(rx, tx)].state == DEGRADING:
-            w *= self.method.get("degrading_penalty", 3.0)
+        st = self.est[(rx, tx)].state
+        if self.method.get("proactive"):
+            if st == DEGRADING:
+                w *= self.method.get("degrading_penalty", 3.0)
+            elif st == RECOVERING:
+                w *= self.method.get("recovering_penalty", 10.0)
         return w
 
     # ------------------------------------------------------------------ HELLO
@@ -129,7 +139,7 @@ class Simulator:
         up = np.zeros((self.N, self.N), bool)
         w = np.full((self.N, self.N), np.inf)
         for (rx, tx), e in self.est.items():
-            if e.state in UP_STATES:
+            if self.believed_up(rx, tx):
                 up[rx, tx] = True                       # rx can forward to tx
                 w[rx, tx] = self.etx_weight(rx, tx)
         self.view_up, self.view_w = up, w

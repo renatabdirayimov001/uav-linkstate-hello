@@ -39,13 +39,14 @@ class FourStateEstimator:
     def __init__(self, rss_th, r_eff, window=8, alpha=0.3, pdr_stable=0.6,
                  m_enter=6.0, m_exit=8.0, slope_th=-1.5, horizon=5.0,
                  k_stable=5, k_deg=3, k_mid=None, m_recover=3, fast_recover=True,
-                 adaptive=False,
+                 adaptive=False, slope_on_ewma=False,
                  t_fixed=1.0, t_min=1.0, t_max=3.0, tau_sw=0.3, growth=1.5):
         self.p = dict(rss_th=rss_th, r_eff=r_eff, alpha=alpha, pdr_stable=pdr_stable,
                       m_enter=m_enter, m_exit=m_exit, slope_th=slope_th, horizon=horizon,
                       k_stable=k_stable, k_deg=k_deg, m_recover=m_recover,
                       k_mid=k_deg if k_mid is None else k_mid, fast_recover=fast_recover)
         self.adaptive, self.t_fixed = adaptive, t_fixed
+        self.slope_on_ewma = slope_on_ewma      # trend of the smoothed RSS (robust to fast fading)
         self.t_min, self.t_max, self.tau_sw, self.growth = t_min, t_max, tau_sw, growth
         self.hist = deque(maxlen=window)        # (t, received, rss)
         self.state, self.ewma, self.miss, self.good = STABLE, None, 0, 0
@@ -62,9 +63,10 @@ class FourStateEstimator:
 
     def step(self, t, received, rss, dist, v_radial):
         p = self.p
-        self.hist.append((t, received, rss))
         if received:
             self.ewma = rss if self.ewma is None else p["alpha"] * rss + (1 - p["alpha"]) * self.ewma
+        self.hist.append((t, received, self.ewma if (self.slope_on_ewma and received) else rss))
+        if received:
             self.miss, self.good = 0, self.good + 1
         else:
             self.miss, self.good = self.miss + 1, 0
