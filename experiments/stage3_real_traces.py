@@ -6,7 +6,7 @@ Usage (from the repository root):
 Input : data/processed/afar.csv
 Output: results/stage3_metrics.csv, results/stage3_per_flight.csv,
         figures/stage3_states_example.png, figures/stage3_lead_cdf.png,
-        figures/stage3_overhead_delay.png
+        figures/stage3_tradeoff.png
 
 Ground truth (full-rate ~30 Hz trace):
     link break     = invalid run (quality < 70) lasting >= 4 s
@@ -41,6 +41,16 @@ def runs(mask, t):
     d = np.diff(m)
     s, e = np.where(d == 1)[0], np.where(d == -1)[0] - 1
     return [(t[a], t[b]) for a, b in zip(s, e)]
+
+
+def eval_window(g, h_min=10.0):
+    """Airborne part of a flight between the first and last decoded sample."""
+    g = g.sort_values("time")
+    air = g[g.h > h_min]
+    if air.empty or not air.valid.any():
+        return air
+    t0, t1 = air.loc[air.valid, "time"].iloc[[0, -1]]
+    return air[(air.time >= t0) & (air.time <= t1)]
 
 
 def calibrate(data):
@@ -106,14 +116,18 @@ def evaluate(log, breaks, fades, duration, up_time):
         if ov:
             detected += 1
             delays.append(max(ov[0][0] - ts, 0.0))
-        # lead time: continuous warning (Degrading) or down state before the onset
+        # lead time: time since the last Stable -> non-Stable transition (if within LEAD_CAP)
         before = log[(log.t < ts) & (log.t >= ts - LEAD_CAP)]
         lead = 0.0
         if len(before) and before.state.iloc[-1] != "Stable":
             stable_idx = np.where(before.state.values == "Stable")[0]
-            start = before.t.values[stable_idx[-1] + 1] if len(stable_idx) else before.t.values[0]
-            lead = ts - start
+            if len(stable_idx):
+                lead = ts - before.t.values[stable_idx[-1] + 1]
         leads.append(lead)
+    # warning precision: share of Stable -> Degrading transitions followed by a break
+    st = log.state.values
+    warn_t = log.t.values[1:][(st[:-1] == "Stable") & (st[1:] == DEGRADING)]
+    warn_hits = sum(any(0 <= ts - w <= LEAD_CAP for ts, _ in breaks) for w in warn_t)
     false_alarms = sum(1 for a, b in downs
                        if not any(a <= te and b >= ts for ts, te in breaks))
     fade_as_break = sum(1 for fs, fe in fades
@@ -127,6 +141,7 @@ def evaluate(log, breaks, fades, duration, up_time):
     return dict(breaks=len(breaks), detected=detected, delays=delays, leads=leads,
                 false_alarms=false_alarms, fades=len(fades), fade_as_break=fade_as_break,
                 hellos=len(log), duration=duration, down_wrong_s=t_down_wrong,
+                warnings=len(warn_t), warn_hits=warn_hits,
                 flaps=len(downs))
 
 
@@ -147,7 +162,7 @@ def main():
     rows, all_leads, example = [], {}, None
     for t_fixed in (0.5, 1.0):
         for (team, loc), g in data.groupby(["team", "loc"]):
-            g = g.sort_values("time")
+            g = eval_window(g)
             t, inv = g.time.values, ~g.valid.values
             ep = runs(inv, t)
             breaks = [(a, b) for a, b in ep if b - a >= BREAK_S]
@@ -174,7 +189,7 @@ def main():
     test.to_csv("results/stage3_metrics_test_flights.csv")
     pd.set_option("display.width", 250)
     cols = ["detection_rate", "mean_detect_delay_s", "false_alarms_per_min", "fade_as_break_%",
-            "hellos_per_s", "wrongly_down_%", "mean_lead_s", "break_vs_fade_F1"]
+            "hellos_per_s", "wrongly_down_%", "warned_breaks_%", "median_lead_s", "warning_precision"]
     print("All flights:")
     print(agg[cols].to_string())
     print(f"\nHELD-OUT test flights (teams {TEST_TEAMS}), not used for tuning:")
@@ -188,7 +203,8 @@ def aggregate(per):
         "detection_rate": d.detected.sum() / max(d.breaks.sum(), 1),
         "mean_detect_delay_s": np.mean(sum(d.delays, [])) if sum(d.delays, []) else np.nan,
         "p95_detect_delay_s": np.percentile(sum(d.delays, []), 95) if sum(d.delays, []) else np.nan,
-        "mean_lead_s": np.mean(sum(d.leads, [])),
+        "median_lead_s": np.median([x for x in sum(d.leads, []) if x > 0]) if any(x > 0 for x in sum(d.leads, [])) else 0.0,
+        "warning_precision": d.warn_hits.sum() / max(d.warnings.sum(), 1),
         "warned_breaks_%": 100 * np.mean(np.array(sum(d.leads, [])) > 0),
         "false_alarms_per_min": d.false_alarms.sum() / (d.duration.sum() / 60),
         "fade_as_break_%": 100 * d.fade_as_break.sum() / max(d.fades.sum(), 1),
@@ -240,16 +256,20 @@ def plot(per, agg, all_leads, example, rss_th):
     plt.tight_layout()
     plt.savefig("figures/stage3_lead_cdf.png", dpi=200)
 
-    # Figure 3: overhead vs detection delay
-    plt.figure(figsize=(6, 4))
-    for m, r in agg.iterrows():
-        plt.scatter(r.hellos_per_s, r.mean_detect_delay_s, s=40)
-        plt.annotate(m, (r.hellos_per_s, r.mean_detect_delay_s), fontsize=6)
-    plt.xlabel("HELLO rate per link (1/s)")
-    plt.ylabel("Mean break-detection delay (s)")
+    # Figure 3: false alarms vs detection delay (T = 1 s and adaptive), marker size = HELLO rate
+    plt.figure(figsize=(6.5, 4.2))
+    sel = agg[[("@T=1.0s" in m) or ("adaptive" in m) for m in agg.index]]
+    sel = sel.drop([m for m in sel.index if m.startswith(("LET-only", "RSSI+LET"))], errors="ignore")
+    for m, r in sel.iterrows():
+        plt.scatter(r.mean_detect_delay_s, r.false_alarms_per_min, s=120 * r.hellos_per_s,
+                    label=f"{m.replace(' @T=1.0s', '')} ({r.hellos_per_s:.2f} HELLO/s)")
+    plt.xlabel("Mean break-detection delay (s)")
+    plt.ylabel("False break alarms per minute")
+    plt.title("Lower-left is better (T = 1 s unless adaptive)")
+    plt.legend(fontsize=7)
     plt.grid(alpha=0.3)
     plt.tight_layout()
-    plt.savefig("figures/stage3_overhead_delay.png", dpi=200)
+    plt.savefig("figures/stage3_tradeoff.png", dpi=200)
     print("Saved results/stage3_*.csv and figures/stage3_*.png")
 
 

@@ -55,7 +55,7 @@ def score(flights, make):
 def main():
     data = pd.read_csv("data/processed/afar.csv")
     rss_th, r_eff = S.calibrate(data[data.team.isin(TRAIN_TEAMS)])
-    flights = [g.sort_values("time") for (team, _), g in data.groupby(["team", "loc"])
+    flights = [S.eval_window(g) for (team, _), g in data.groupby(["team", "loc"])
                if team in TRAIN_TEAMS]
     ref = score(flights, lambda: TimeoutEstimator(k=3, t_fixed=1.0))
     print(f"Reference timeout k=3 on training flights: {ref}")
