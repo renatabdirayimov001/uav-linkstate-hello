@@ -38,11 +38,13 @@ class FourStateEstimator:
 
     def __init__(self, rss_th, r_eff, window=8, alpha=0.3, pdr_stable=0.6,
                  m_enter=6.0, m_exit=8.0, slope_th=-1.5, horizon=5.0,
-                 k_stable=5, k_deg=3, m_recover=3, adaptive=False,
+                 k_stable=5, k_deg=3, k_mid=None, m_recover=3, fast_recover=True,
+                 adaptive=False,
                  t_fixed=1.0, t_min=1.0, t_max=3.0, tau_sw=0.3, growth=1.5):
         self.p = dict(rss_th=rss_th, r_eff=r_eff, alpha=alpha, pdr_stable=pdr_stable,
                       m_enter=m_enter, m_exit=m_exit, slope_th=slope_th, horizon=horizon,
-                      k_stable=k_stable, k_deg=k_deg, m_recover=m_recover)
+                      k_stable=k_stable, k_deg=k_deg, m_recover=m_recover,
+                      k_mid=k_deg if k_mid is None else k_mid, fast_recover=fast_recover)
         self.adaptive, self.t_fixed = adaptive, t_fixed
         self.t_min, self.t_max, self.tau_sw, self.growth = t_min, t_max, tau_sw, growth
         self.hist = deque(maxlen=window)        # (t, received, rss)
@@ -81,9 +83,18 @@ class FourStateEstimator:
         healthy = (pdr >= p["pdr_stable"] and margin >= p["m_exit"]
                    and slope >= p["slope_th"] and let_low >= p["horizon"])
 
+        # break-confirmation threshold depends on how the link was behaving:
+        # trending down / kinematically closing / weak margin -> few misses (likely break);
+        # degraded but flat -> intermediate; stable -> many misses (likely short fade)
+        trending = slope < p["slope_th"] or let_low < p["horizon"] or margin < p["m_enter"]
+        strong = received and rss is not None and (rss - p["rss_th"]) >= p["m_exit"]
+
         s = self.state
         if s in (STABLE, DEGRADING):
-            k = p["k_deg"] if s == DEGRADING else p["k_stable"]
+            if s == STABLE:
+                k = p["k_stable"]
+            else:
+                k = p["k_deg"] if trending else p["k_mid"]
             if self.miss >= k:
                 s = BROKEN
             elif s == STABLE and warn:
@@ -92,10 +103,12 @@ class FourStateEstimator:
                 s = STABLE
         elif s == BROKEN:
             if received:
-                s = RECOVERING
+                s = STABLE if (p["fast_recover"] and strong and not trending) else RECOVERING
         elif s == RECOVERING:
             if self.miss >= p["k_deg"]:
                 s = BROKEN
+            elif p["fast_recover"] and strong:
+                s = STABLE if healthy else DEGRADING
             elif self.good >= p["m_recover"]:
                 s = STABLE if healthy else DEGRADING
         self.state = s

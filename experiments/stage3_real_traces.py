@@ -13,6 +13,7 @@ Ground truth (full-rate ~30 Hz trace):
     temporary fade = invalid run lasting 0.3-2 s
 A HELLO is received when the trace sample nearest to its send time is valid.
 """
+import json
 import os
 import sys
 
@@ -28,7 +29,8 @@ from estimator.link_state import (BROKEN, DEGRADING, FourStateEstimator,  # noqa
                                   RssiThresholdEstimator, TimeoutEstimator)
 
 BREAK_S, FADE_S, LEAD_CAP = 4.0, 0.3, 30.0
-TEST_TEAMS = [301, 309, 328]   # reporting subset; final tuning must use only the other teams
+TEST_TEAMS = [301, 309, 328]   # held out: never used for tuning (see stage3_tune.py)
+PARAMS = "results/stage3_best_params.json"
 os.makedirs("results", exist_ok=True)
 os.makedirs("figures", exist_ok=True)
 
@@ -51,15 +53,16 @@ def calibrate(data):
     return float(rss_th), float(r_eff)
 
 
-def make_methods(rss_th, r_eff, t):
+def make_methods(rss_th, r_eff, t, prm=None, rssi_margin=6.0):
+    prm = prm or {}
     return {
         "Timeout-k3": TimeoutEstimator(k=3, t_fixed=t),
         "Timeout-k5": TimeoutEstimator(k=5, t_fixed=t),
-        "RSSI-threshold": RssiThresholdEstimator(rss_th, t_fixed=t),
+        "RSSI-threshold": RssiThresholdEstimator(rss_th, margin=rssi_margin, t_fixed=t),
         "LET-only": LetOnlyEstimator(r_eff, t_fixed=t),
         "RSSI+LET (OLSR+-style)": RssiLetEstimator(rss_th, r_eff, t_fixed=t),
-        "Proposed (fixed T)": FourStateEstimator(rss_th, r_eff, t_fixed=t),
-        "Proposed (adaptive T)": FourStateEstimator(rss_th, r_eff, adaptive=True),
+        "Proposed (fixed T)": FourStateEstimator(rss_th, r_eff, t_fixed=t, **prm),
+        "Proposed (adaptive T)": FourStateEstimator(rss_th, r_eff, adaptive=True, **prm),
     }
 
 
@@ -129,7 +132,16 @@ def evaluate(log, breaks, fades, duration, up_time):
 
 def main():
     data = pd.read_csv("data/processed/afar.csv")
-    rss_th, r_eff = calibrate(data)
+    prm, margin = {}, 6.0
+    if os.path.exists(PARAMS):
+        with open(PARAMS) as fh:
+            cfg = json.load(fh)
+        rss_th, r_eff = cfg["rss_th"], cfg["r_eff"]
+        prm, margin = cfg["proposed"], cfg["rssi_margin"]
+        print(f"Using parameters tuned on teams {cfg['train_teams']}: {prm}")
+    else:
+        rss_th, r_eff = calibrate(data)
+        print("No tuned parameters found (run experiments/stage3_tune.py first); using defaults")
     print(f"Calibration: RSS threshold = {rss_th:.1f} dB, effective range = {r_eff:.0f} m")
 
     rows, all_leads, example = [], {}, None
@@ -140,7 +152,7 @@ def main():
             ep = runs(inv, t)
             breaks = [(a, b) for a, b in ep if b - a >= BREAK_S]
             fades = [(a, b) for a, b in ep if FADE_S <= b - a < BREAK_S]
-            for name, est in make_methods(rss_th, r_eff, t_fixed).items():
+            for name, est in make_methods(rss_th, r_eff, t_fixed, prm, margin).items():
                 if name == "Proposed (adaptive T)" and t_fixed != 1.0:
                     continue
                 label = name if "adaptive" in name else f"{name} @T={t_fixed}s"
@@ -150,7 +162,8 @@ def main():
                 r.update(method=label, team=team, loc=loc)
                 rows.append(r)
                 all_leads.setdefault(label, []).extend(r["leads"])
-                if example is None and name.startswith("Proposed (fixed") and t_fixed == 1.0 and len(breaks) >= 5:
+                if (example is None and name.startswith("Proposed (fixed") and t_fixed == 1.0
+                        and team in TEST_TEAMS and len(breaks) >= 5):
                     example = (team, loc, g, log)
 
     per = pd.DataFrame(rows)
@@ -164,7 +177,7 @@ def main():
             "hellos_per_s", "wrongly_down_%", "mean_lead_s", "break_vs_fade_F1"]
     print("All flights:")
     print(agg[cols].to_string())
-    print(f"\nSubset of flights (teams {TEST_TEAMS}); strict tuning on the other teams is still to do:")
+    print(f"\nHELD-OUT test flights (teams {TEST_TEAMS}), not used for tuning:")
     print(test[cols].to_string())
     plot(per, agg, all_leads, example, rss_th)
 
