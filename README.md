@@ -78,7 +78,8 @@ Data preparation:
 ```bash
 python scripts/check_dem.py                # verify the terrain raster
 python scripts/inspect_aerpaw.py           # list dataset files and preview format
-python scripts/calibrate_channel.py        # fit path loss, shadowing, Rician K
+python scripts/prepare_afar.py "data/raw/AFAR  2023_SigMF"   # merge AFAR logs, fit path loss
+python scripts/calibrate_channel.py        # A2A small-scale fading (Rician K)
 ```
 
 See [`data/README.md`](data/README.md) for where to download each dataset and
@@ -88,6 +89,8 @@ See [`data/README.md`](data/README.md) for where to download each dataset and
 
 - **AERPAW Air-to-Air channel sounding measurement with UAVs** — Dryad,
   doi:[10.5061/dryad.z34tmpgws](https://doi.org/10.5061/dryad.z34tmpgws)
+- **AERPAW Find-a-Rover (AFAR) Challenge 2023** — Dryad,
+  doi:[10.5061/dryad.18931zd4g](https://doi.org/10.5061/dryad.18931zd4g)
 - **NASA SRTM Global 1 arc-second (GL1)**, distributed by OpenTopography,
   doi:[10.5069/G9445JDF](https://doi.org/10.5069/G9445JDF)
 
