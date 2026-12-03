@@ -3,7 +3,7 @@
 Usage: .\\venv\\Scripts\\python.exe experiments\\stage4_compare.py
 Run experiments\\stage4_tune.py first (otherwise default parameters are used).
 Output: results/stage4_compare.csv, results/stage4_compare_summary.csv,
-        figures/stage4_pdr_overhead.png   (takes about 8-10 minutes)
+        figures/stage4_pdr_overhead.png   (takes about 10-15 minutes)
 """
 import os
 import sys

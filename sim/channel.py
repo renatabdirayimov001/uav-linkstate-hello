@@ -81,6 +81,32 @@ class Channel:
         self.terrain_db[iu, ju] = loss
         self.terrain_db[ju, iu] = loss
 
+    def terrain_loss_between(self, a, b):
+        """Knife-edge loss (dB) for arrays of endpoints a, b with shape (..., 3)."""
+        f = np.linspace(0.05, 0.95, self.ns)
+        pts = a[..., None, :] + f[:, None] * (b - a)[..., None, :]
+        ground = self.terrain.height(pts[..., 0], pts[..., 1])
+        d = np.linalg.norm(b - a, axis=-1)[..., None]
+        d1, d2 = f * d, (1 - f) * d
+        h = ground - pts[..., 2]
+        nu = h * np.sqrt(2 * (d1 + d2) / (self.lam * d1 * d2 + 1e-9))
+        return knife_edge_loss(nu.max(axis=-1))
+
+    def predict_block_time(self, p_i, v_i, p_js, v_js, horizon=6.0, step=0.5, loss_th=6.0):
+        """Earliest time (s) within the horizon at which the predicted line of sight between
+        node i and each neighbour j is obstructed by terrain (knife-edge loss > loss_th).
+        Positions follow constant-velocity prediction; inf when no blockage is predicted."""
+        if self.terrain is None:
+            return np.full(len(p_js), np.inf)
+        taus = np.arange(0.0, horizon + 1e-9, step)
+        a = p_i[None, None, :] + taus[None, :, None] * v_i[None, None, :]
+        b = p_js[:, None, :] + taus[None, :, None] * v_js[:, None, :]
+        # keep predicted altitudes above the predicted ground (UAVs hold AGL)
+        loss = self.terrain_loss_between(np.broadcast_to(a, b.shape), b)
+        blocked = loss > loss_th
+        first = np.where(blocked.any(axis=1), taus[np.argmax(blocked, axis=1)], np.inf)
+        return first
+
     def mean_snr(self, pos):
         d = np.linalg.norm(pos[:, None, :] - pos[None, :, :], axis=2)
         np.fill_diagonal(d, 1.0)

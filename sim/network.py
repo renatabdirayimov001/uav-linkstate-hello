@@ -103,6 +103,11 @@ class Simulator:
         self.m["hello_bytes"] += cfg.hello_bytes + cfg.per_neighbour_bytes * nb
         self.m["hellos"] += 1
         inst = snr[i] + self.ch.rician_gain_db(self.N)
+        t_blk = None
+        if self.method.get("terrain_aware") and self.terrain is not None:
+            noisy = pos + self.mrng.normal(0, cfg.gps_sigma, pos.shape)
+            others = np.arange(self.N)
+            t_blk = self.ch.predict_block_time(noisy[i], vel[i], noisy[others], vel[others])
         ok = self.rng.random(self.N) < self.ch.success_prob(inst)
         for j in range(self.N):
             if j == i:
@@ -117,6 +122,8 @@ class Simulator:
             dv = vel[i] - vel[j]
             dist = d[i, j] + self.mrng.normal(0, cfg.gps_sigma * np.sqrt(2))
             vr = float(rel @ dv) / max(d[i, j], 1.0) + self.mrng.normal(0, 0.5)
+            if t_blk is not None:
+                self.est[key].ext_lifetime = float(t_blk[j])
             self.est[key].step(t, bool(ok[j]), float(inst[j]) if ok[j] else None, dist, vr)
             h = self.rx_hist[key]
             h.append(1.0 if ok[j] else 0.0)

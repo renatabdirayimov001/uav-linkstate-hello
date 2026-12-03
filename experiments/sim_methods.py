@@ -17,10 +17,10 @@ def proposed_params():
     return dict(DEFAULT_PRM)
 
 
-def proposed(prm, adaptive, proactive=True, penalty=1.5):
+def proposed(prm, adaptive, proactive=True, penalty=1.5, terrain_aware=False):
     return dict(factory=lambda th, r: FourStateEstimator(
         th, r, adaptive=adaptive, t_fixed=1.0, slope_on_ewma=True, **prm),
-        proactive=proactive, degrading_penalty=penalty)
+        proactive=proactive, degrading_penalty=penalty, terrain_aware=terrain_aware)
 
 
 def all_methods(prm=None):
@@ -33,4 +33,5 @@ def all_methods(prm=None):
         m[name] = dict(factory=lambda th, r, cls=cls: cls(r))
     m["Proposed (fixed T = 1 s)"] = proposed(prm, adaptive=False)
     m["Proposed (adaptive T)"] = proposed(prm, adaptive=True)
+    m["Proposed (terrain-aware adaptive T)"] = proposed(prm, adaptive=True, terrain_aware=True)
     return m

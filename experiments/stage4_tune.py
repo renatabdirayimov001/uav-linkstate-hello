@@ -2,7 +2,7 @@
 
 Usage: .\\venv\\Scripts\\python.exe experiments\\stage4_tune.py
 Training seeds 100-102, 10 UAVs, 10 m/s, flat + mountain terrain.
-Rule: maximise mean PDR of the adaptive variant, subject to its HELLO rate being
+Rule: maximise mean PDR of the terrain-aware adaptive variant, subject to its HELLO rate being
 below that of fixed 1 s HELLO; ties broken by lower outage.
 Output: results/sim_params.json, results/sim_tuning.csv  (takes about 5-10 minutes)
 """
@@ -43,7 +43,7 @@ def main():
             continue
         prm["k_mid"] = max(prm["k_deg"], prm["k_stable"] - 1)
         prm["m_exit"] = prm["m_enter"] + 2.0
-        r = evaluate(proposed(prm, adaptive=True))
+        r = evaluate(proposed(prm, adaptive=True, terrain_aware=True))
         rows.append({**prm, **r})
         print(f"{dict(zip(GRID, vals))} -> PDR {r['pdr']:.4f}  outage {r['outage_%']:.2f}%  "
               f"HELLO/s {r['hellos_per_s_per_node']:.2f}")

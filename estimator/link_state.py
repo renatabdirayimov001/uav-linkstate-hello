@@ -52,6 +52,7 @@ class FourStateEstimator:
         self.hist = deque(maxlen=window)        # (t, received, rss)
         self.state, self.ewma, self.miss, self.good = STABLE, None, 0, 0
         self.l_low, self.t_cur = np.inf, t_fixed
+        self.ext_lifetime = np.inf               # optional terrain-predicted time to blockage
 
     def _slope(self):
         pts = [(t, r) for t, ok, r in self.hist if ok]
@@ -78,18 +79,21 @@ class FourStateEstimator:
         t_snr = np.inf
         if self.ewma is not None and slope < 0:
             t_snr = max(self.ewma - p["rss_th"], 0.0) / (-slope)
-        self.l_low = min(let_low, t_snr) if self.state != STABLE else let_low
+        t_blk = self.ext_lifetime
+        self.l_low = min(let_low, t_snr, t_blk) if self.state != STABLE else min(let_low, t_blk)
 
         margin = (self.ewma - p["rss_th"]) if self.ewma is not None else -np.inf
         warn = (pdr < p["pdr_stable"] or margin < p["m_enter"]
-                or slope < p["slope_th"] or let_low < p["horizon"])
+                or slope < p["slope_th"] or let_low < p["horizon"] or t_blk < p["horizon"])
         healthy = (pdr >= p["pdr_stable"] and margin >= p["m_exit"]
-                   and slope >= p["slope_th"] and let_low >= p["horizon"])
+                   and slope >= p["slope_th"] and let_low >= p["horizon"]
+                   and t_blk >= p["horizon"])
 
         # break-confirmation threshold depends on how the link was behaving:
         # trending down / kinematically closing / weak margin -> few misses (likely break);
         # degraded but flat -> intermediate; stable -> many misses (likely short fade)
-        trending = slope < p["slope_th"] or let_low < p["horizon"] or margin < p["m_enter"]
+        trending = (slope < p["slope_th"] or let_low < p["horizon"] or margin < p["m_enter"]
+                    or t_blk < p["horizon"])
         strong = received and rss is not None and (rss - p["rss_th"]) >= p["m_exit"]
 
         s = self.state
@@ -100,7 +104,9 @@ class FourStateEstimator:
                 k = p["k_deg"] if trending else p["k_mid"]
             if self.miss >= k:
                 s = BROKEN
-            elif s == STABLE and warn:
+            elif s == STABLE and (warn or (self.adaptive and self.miss >= 1)):
+                # with stretched HELLO intervals a single miss already costs seconds,
+                # so it moves the link to Degrading (shorter interval, k_deg confirmation)
                 s = DEGRADING
             elif s == DEGRADING and healthy:
                 s = STABLE
