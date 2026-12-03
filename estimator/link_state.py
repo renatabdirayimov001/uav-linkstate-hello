@@ -56,9 +56,9 @@ class FourStateEstimator:
         if len(pts) < 3:
             return 0.0
         t, r = np.array(pts).T
-        if np.ptp(t) < 1e-6:
-            return 0.0
-        return np.polyfit(t, r, 1)[0]
+        tc = t - t.mean()
+        den = float(tc @ tc)
+        return float(tc @ (r - r.mean()) / den) if den > 1e-9 else 0.0
 
     def step(self, t, received, rss, dist, v_radial):
         p = self.p
