@@ -203,7 +203,7 @@ class Simulator:
         dt, th = self.cfg.dt, self.ch.snr50
         for (rx, tx), e in self.est.items():
             s = snr[rx, tx]
-            up = e.state in UP_STATES
+            up = self.believed_up(rx, tx)          # usable for forwarding
             self.m["link_time"] += dt
             if not up and s > th + 3:
                 self.m["false_down"] += dt

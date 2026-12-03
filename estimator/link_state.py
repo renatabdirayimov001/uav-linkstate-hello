@@ -39,13 +39,14 @@ class FourStateEstimator:
     def __init__(self, rss_th, r_eff, window=8, alpha=0.3, pdr_stable=0.6,
                  m_enter=6.0, m_exit=8.0, slope_th=-1.5, horizon=5.0,
                  k_stable=5, k_deg=3, k_mid=None, m_recover=3, fast_recover=True,
-                 adaptive=False, slope_on_ewma=False,
+                 adaptive=False, slope_on_ewma=False, margin_span=None,
                  t_fixed=1.0, t_min=1.0, t_max=3.0, tau_sw=0.3, growth=1.5):
         self.p = dict(rss_th=rss_th, r_eff=r_eff, alpha=alpha, pdr_stable=pdr_stable,
                       m_enter=m_enter, m_exit=m_exit, slope_th=slope_th, horizon=horizon,
                       k_stable=k_stable, k_deg=k_deg, m_recover=m_recover,
                       k_mid=k_deg if k_mid is None else k_mid, fast_recover=fast_recover)
         self.adaptive, self.t_fixed = adaptive, t_fixed
+        self.margin_span = margin_span          # optional channel-aware cap (dB above m_enter for t_max)
         self.slope_on_ewma = slope_on_ewma      # trend of the smoothed RSS (robust to fast fading)
         self.t_min, self.t_max, self.tau_sw, self.growth = t_min, t_max, tau_sw, growth
         self.hist = deque(maxlen=window)        # (t, received, rss)
@@ -119,14 +120,23 @@ class FourStateEstimator:
     def next_interval(self):
         if not self.adaptive:
             return self.t_fixed
-        k = self.p["k_deg"] if self.state == DEGRADING else self.p["k_stable"]
+        # a link normally passes through Degrading before it breaks, where k_deg misses
+        # confirm the break; the interval is sized so that k_deg HELLOs fit in L_low
+        k = self.p["k_deg"]
         if self.state == BROKEN:
             self.t_cur = self.t_min
         elif self.state == RECOVERING:
             self.t_cur = min(self.t_cur * self.growth, self.t_max)
         else:
             t_star = (self.l_low - self.tau_sw) / k if np.isfinite(self.l_low) else self.t_max
-            self.t_cur = float(np.clip(t_star, self.t_min, self.t_max))
+            # channel-aware cap: kinematics cannot foresee terrain blockage, so links with a
+            # small SNR margin keep short intervals even when the kinematic lifetime is long
+            t_cap = self.t_max
+            if self.margin_span:
+                margin = (self.ewma - self.p["rss_th"]) if self.ewma is not None else 0.0
+                frac = np.clip((margin - self.p["m_enter"]) / self.margin_span, 0.0, 1.0)
+                t_cap = self.t_min + (self.t_max - self.t_min) * frac
+            self.t_cur = float(np.clip(min(t_star, t_cap), self.t_min, self.t_max))
         return self.t_cur
 
 

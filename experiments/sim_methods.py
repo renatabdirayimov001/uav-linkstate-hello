@@ -6,7 +6,7 @@ from baselines.hello_schemes import SCHEMES
 from estimator.link_state import FourStateEstimator, TimeoutEstimator
 
 SIM_PARAMS = "results/sim_params.json"
-DEFAULT_PRM = dict(k_stable=5, k_mid=3, k_deg=2, m_recover=2, pdr_stable=0.6,
+DEFAULT_PRM = dict(k_stable=5, k_mid=4, k_deg=3, m_recover=2, pdr_stable=0.6,
                    m_enter=3.0, m_exit=5.0, slope_th=-1.5)
 
 
@@ -17,9 +17,10 @@ def proposed_params():
     return dict(DEFAULT_PRM)
 
 
-def proposed(prm, adaptive, proactive=True):
+def proposed(prm, adaptive, proactive=True, penalty=1.5):
     return dict(factory=lambda th, r: FourStateEstimator(
-        th, r, adaptive=adaptive, t_fixed=1.0, slope_on_ewma=True, **prm), proactive=proactive)
+        th, r, adaptive=adaptive, t_fixed=1.0, slope_on_ewma=True, **prm),
+        proactive=proactive, degrading_penalty=penalty)
 
 
 def all_methods(prm=None):
