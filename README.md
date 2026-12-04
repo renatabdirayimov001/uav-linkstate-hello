@@ -105,3 +105,16 @@ Tashkent University of Information Technologies named after Muhammad al-Khwarizm
 
 All rights reserved until publication. Please contact the author before reusing any part
 of this code or data.
+
+## ns-3 cross-validation (stage 9)
+
+`ns3/uav-hello.cc` re-implements the estimator, the adaptive HELLO interval and the routing
+logic on top of the ns-3.49 IEEE 802.11a MAC/PHY (real broadcast HELLOs, timeout-based miss
+detection, unicast forwarding with MAC retries), with the same calibrated channel
+(n = 2.67, sigma = 6.6 dB, Gudmundson shadowing, Rician K = 10 dB, DEM knife-edge loss).
+The 18 Mb/s OFDM mode is used because its 50 % HELLO success point (4.8 dB SNR) matches the
+Python PER curve (5 dB).
+
+1. Windows: `.\venv\Scripts\python.exe scripts\export_terrain_grid.py` (terrain grids for ns-3)
+2. WSL: `python3 ns3/run_validation.py --ns3 ~/ns-3-dev` (3 scenarios x 7 methods x 20 seeds)
+3. `python ns3/analyze_validation.py` (comparison with `results/stage8_runs.csv`)
