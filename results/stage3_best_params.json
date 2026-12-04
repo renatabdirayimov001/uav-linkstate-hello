@@ -1,0 +1,18 @@
+{
+  "train_teams": [
+    288,
+    300
+  ],
+  "rss_th": -2.4061149299999998,
+  "r_eff": 170.0,
+  "proposed": {
+    "k_stable": 5,
+    "k_mid": 4,
+    "k_deg": 3,
+    "m_recover": 3,
+    "pdr_stable": 0.5,
+    "m_enter": 4.0
+  },
+  "timeout_k": 3,
+  "rssi_margin": 2.0
+}

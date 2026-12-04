@@ -1,0 +1,684 @@
+%% BioMed_Central_Bib_Style_v1.01
+
+\begin{thebibliography}{38}
+% BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
+\ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
+\ifx \binits  \undefined \def \binits#1{#1}\fi
+\ifx \bauthor  \undefined \def \bauthor#1{#1}\fi
+\ifx \batitle  \undefined \def \batitle#1{#1}\fi
+\ifx \bjtitle  \undefined \def \bjtitle#1{#1}\fi
+\ifx \bvolume  \undefined \def \bvolume#1{\textbf{#1}}\fi
+\ifx \byear  \undefined \def \byear#1{#1}\fi
+\ifx \bissue  \undefined \def \bissue#1{#1}\fi
+\ifx \bfpage  \undefined \def \bfpage#1{#1}\fi
+\ifx \blpage  \undefined \def \blpage #1{#1}\fi
+\ifx \burl  \undefined \def \burl#1{\textsf{#1}}\fi
+\ifx \doiurl  \undefined \def \doiurl#1{\url{https://doi.org/#1}}\fi
+\ifx \betal  \undefined \def \betal{\textit{et al.}}\fi
+\ifx \binstitute  \undefined \def \binstitute#1{#1}\fi
+\ifx \binstitutionaled  \undefined \def \binstitutionaled#1{#1}\fi
+\ifx \bctitle  \undefined \def \bctitle#1{#1}\fi
+\ifx \beditor  \undefined \def \beditor#1{#1}\fi
+\ifx \bpublisher  \undefined \def \bpublisher#1{#1}\fi
+\ifx \bbtitle  \undefined \def \bbtitle#1{#1}\fi
+\ifx \bedition  \undefined \def \bedition#1{#1}\fi
+\ifx \bseriesno  \undefined \def \bseriesno#1{#1}\fi
+\ifx \blocation  \undefined \def \blocation#1{#1}\fi
+\ifx \bsertitle  \undefined \def \bsertitle#1{#1}\fi
+\ifx \bsnm \undefined \def \bsnm#1{#1}\fi
+\ifx \bsuffix \undefined \def \bsuffix#1{#1}\fi
+\ifx \bparticle \undefined \def \bparticle#1{#1}\fi
+\ifx \barticle \undefined \def \barticle#1{#1}\fi
+\bibcommenthead
+\ifx \bconfdate \undefined \def \bconfdate #1{#1}\fi
+\ifx \botherref \undefined \def \botherref #1{#1}\fi
+\ifx \url \undefined \def \url#1{\textsf{#1}}\fi
+\ifx \bchapter \undefined \def \bchapter#1{#1}\fi
+\ifx \bbook \undefined \def \bbook#1{#1}\fi
+\ifx \bcomment \undefined \def \bcomment#1{#1}\fi
+\ifx \oauthor \undefined \def \oauthor#1{#1}\fi
+\ifx \citeauthoryear \undefined \def \citeauthoryear#1{#1}\fi
+\ifx \endbibitem  \undefined \def \endbibitem {}\fi
+\ifx \bconflocation  \undefined \def \bconflocation#1{#1}\fi
+\ifx \arxivurl  \undefined \def \arxivurl#1{\textsf{#1}}\fi
+\csname PreBibitemsHook\endcsname
+
+%%% 1
+\bibitem[\protect\citeauthoryear{Alam et~al.}{2022}]{alam2022topology}
+\begin{barticle}
+\bauthor{\bsnm{Alam}, \binits{M.M.}},
+\bauthor{\bsnm{Arafat}, \binits{M.Y.}},
+\bauthor{\bsnm{Moh}, \binits{S.}},
+\bauthor{\bsnm{Shen}, \binits{J.}}:
+\batitle{Topology control algorithms in multi-unmanned aerial vehicle networks:
+  An extensive survey}.
+\bjtitle{Journal of Network and Computer Applications}
+\bvolume{207},
+\bfpage{103495}
+(\byear{2022})
+\doiurl{10.1016/j.jnca.2022.103495}
+\end{barticle}
+\endbibitem
+
+%%% 2
+\bibitem[\protect\citeauthoryear{Wheeb et~al.}{2022}]{wheeb2022topology}
+\begin{barticle}
+\bauthor{\bsnm{Wheeb}, \binits{A.H.}},
+\bauthor{\bsnm{Nordin}, \binits{R.}},
+\bauthor{\bsnm{Samah}, \binits{A.A.}},
+\bauthor{\bsnm{Alsharif}, \binits{M.H.}},
+\bauthor{\bsnm{Khan}, \binits{M.A.}}:
+\batitle{Topology-based routing protocols and mobility models for flying ad hoc
+  networks: A contemporary review and future research directions}.
+\bjtitle{Drones}
+\bvolume{6}(\bissue{1}),
+\bfpage{9}
+(\byear{2022})
+\doiurl{10.3390/drones6010009}
+\end{barticle}
+\endbibitem
+
+%%% 3
+\bibitem[\protect\citeauthoryear{Khoshvaght et~al.}{2025}]{khoshvaght2025ci}
+\begin{barticle}
+\bauthor{\bsnm{Khoshvaght}, \binits{P.}},
+\bauthor{\bsnm{Tanveer}, \binits{J.}},
+\bauthor{\bsnm{Rahmani}, \binits{A.M.}},
+\bauthor{\bsnm{Altulyan}, \binits{M.}},
+\bauthor{\bsnm{Alkhrijah}, \binits{Y.}},
+\bauthor{\bsnm{Yousefpoor}, \binits{M.S.}},
+\bauthor{\bsnm{Yousefpoor}, \binits{E.}},
+\bauthor{\bsnm{Mohammadi}, \binits{M.}},
+\bauthor{\bsnm{Hosseinzadeh}, \binits{M.}}:
+\batitle{Computational intelligence-based routing schemes in flying ad-hoc
+  networks ({FANETs}): A review}.
+\bjtitle{Vehicular Communications}
+\bvolume{53},
+\bfpage{100913}
+(\byear{2025})
+\doiurl{10.1016/j.vehcom.2025.100913}
+\end{barticle}
+\endbibitem
+
+%%% 4
+\bibitem[\protect\citeauthoryear{Fatemidokht
+  et~al.}{2026}]{fatemidokht2026survey}
+\begin{barticle}
+\bauthor{\bsnm{Fatemidokht}, \binits{H.}},
+\bauthor{\bsnm{Kuchaki~Rafsanjani}, \binits{M.}},
+\bauthor{\bsnm{Arya}, \binits{V.}},
+\bauthor{\bsnm{Gupta}, \binits{B.B.}}:
+\batitle{Routing protocols in {FANETs}: A comprehensive survey and taxonomy}.
+\bjtitle{Journal of Systems Architecture}
+\bvolume{175},
+\bfpage{103774}
+(\byear{2026})
+\doiurl{10.1016/j.sysarc.2026.103774}
+\end{barticle}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Clausen and Jacquet}{2003}]{rfc3626}
+\begin{botherref}
+\oauthor{\bsnm{Clausen}, \binits{T.}},
+\oauthor{\bsnm{Jacquet}, \binits{P.}}:
+Optimized link state routing protocol ({OLSR}).
+RFC 3626,
+Internet Engineering Task Force
+(2003).
+\doiurl{10.17487/RFC3626}
+\end{botherref}
+\endbibitem
+
+%%% 6
+\bibitem[\protect\citeauthoryear{Mahmud and Cho}{2019}]{mahmud2019eehello}
+\begin{barticle}
+\bauthor{\bsnm{Mahmud}, \binits{I.}},
+\bauthor{\bsnm{Cho}, \binits{Y.-Z.}}:
+\batitle{Adaptive hello interval in {FANET} routing protocols for green
+  {UAVs}}.
+\bjtitle{IEEE Access}
+\bvolume{7},
+\bfpage{63004}--\blpage{63015}
+(\byear{2019})
+\doiurl{10.1109/ACCESS.2019.2917075}
+\end{barticle}
+\endbibitem
+
+%%% 7
+\bibitem[\protect\citeauthoryear{Ayub et~al.}{2022}]{ayub2022aihello}
+\begin{barticle}
+\bauthor{\bsnm{Ayub}, \binits{M.S.}},
+\bauthor{\bsnm{Adasme}, \binits{P.}},
+\bauthor{\bsnm{Melgarejo}, \binits{D.C.}},
+\bauthor{\bsnm{Rosa}, \binits{R.L.}},
+\bauthor{\bsnm{Rodriguez}, \binits{D.Z.}}:
+\batitle{Intelligent hello dissemination model for {FANET} routing protocols}.
+\bjtitle{IEEE Access}
+\bvolume{10},
+\bfpage{46513}--\blpage{46525}
+(\byear{2022})
+\doiurl{10.1109/ACCESS.2022.3170066}
+\end{barticle}
+\endbibitem
+
+%%% 8
+\bibitem[\protect\citeauthoryear{Qiu et~al.}{2023}]{qiu2023drlmlsa}
+\begin{barticle}
+\bauthor{\bsnm{Qiu}, \binits{X.}},
+\bauthor{\bsnm{Yang}, \binits{Y.}},
+\bauthor{\bsnm{Xu}, \binits{L.}},
+\bauthor{\bsnm{Yin}, \binits{J.}},
+\bauthor{\bsnm{Liao}, \binits{Z.}}:
+\batitle{Maintaining links in the highly dynamic {FANET} using deep
+  reinforcement learning}.
+\bjtitle{IEEE Transactions on Vehicular Technology}
+\bvolume{72}(\bissue{3}),
+\bfpage{2804}--\blpage{2818}
+(\byear{2023})
+\doiurl{10.1109/TVT.2022.3217888}
+\end{barticle}
+\endbibitem
+
+%%% 9
+\bibitem[\protect\citeauthoryear{Xia et~al.}{2026}]{xia2026hello}
+\begin{barticle}
+\bauthor{\bsnm{Xia}, \binits{Y.}},
+\bauthor{\bsnm{Hu}, \binits{G.}},
+\bauthor{\bsnm{Mao}, \binits{J.}},
+\bauthor{\bsnm{Yang}, \binits{B.}},
+\bauthor{\bsnm{Liu}, \binits{W.}},
+\bauthor{\bsnm{Hu}, \binits{S.}}:
+\batitle{Optimizing adaptive hello messaging based on statistical distribution
+  of link duration for mobile ad hoc networks}.
+\bjtitle{IEEE Internet of Things Journal}
+\bvolume{13}(\bissue{15}),
+\bfpage{34929}--\blpage{34941}
+(\byear{2026})
+\doiurl{10.1109/JIOT.2026.3696196}
+\end{barticle}
+\endbibitem
+
+%%% 10
+\bibitem[\protect\citeauthoryear{Singh et~al.}{2022}]{singh2022abnt}
+\begin{barticle}
+\bauthor{\bsnm{Singh}, \binits{V.}},
+\bauthor{\bsnm{Sharma}, \binits{K.P.}},
+\bauthor{\bsnm{Verma}, \binits{H.K.}}:
+\batitle{{ABNT}: Adaptive beaconing and neighbor timeout for geographical
+  routing in {UAV} networks}.
+\bjtitle{Peer-to-Peer Networking and Applications}
+\bvolume{15}(\bissue{4}),
+\bfpage{2079}--\blpage{2100}
+(\byear{2022})
+\doiurl{10.1007/s12083-022-01341-4}
+\end{barticle}
+\endbibitem
+
+%%% 11
+\bibitem[\protect\citeauthoryear{Song et~al.}{2026}]{song2026albp}
+\begin{barticle}
+\bauthor{\bsnm{Song}, \binits{Y.}},
+\bauthor{\bsnm{Wang}, \binits{S.}},
+\bauthor{\bsnm{Song}, \binits{Z.}},
+\bauthor{\bsnm{Yang}, \binits{X.}},
+\bauthor{\bsnm{Pan}, \binits{G.}},
+\bauthor{\bsnm{Niyato}, \binits{D.}},
+\bauthor{\bsnm{Karagiannidis}, \binits{G.K.}}:
+\batitle{A robust link maintenance algorithm for directional {UAV} networks
+  based on breakage probability prediction}.
+\bjtitle{IEEE Transactions on Wireless Communications}
+\bvolume{25},
+\bfpage{6852}--\blpage{6868}
+(\byear{2026})
+\doiurl{10.1109/TWC.2025.3627301}
+\end{barticle}
+\endbibitem
+
+%%% 12
+\bibitem[\protect\citeauthoryear{Shafi et~al.}{2026}]{shafi2026letmpr}
+\begin{barticle}
+\bauthor{\bsnm{Shafi}, \binits{S.}},
+\bauthor{\bsnm{Kavitha}, \binits{K.}},
+\bauthor{\bsnm{Godugu}, \binits{K.K.}}:
+\batitle{Energy and link expiration time aware {MPR} selection based modified
+  {OLSR} protocol for {UAV} ad hoc networks}.
+\bjtitle{Scientific Reports}
+\bvolume{16}(\bissue{1}),
+\bfpage{34535}
+(\byear{2026})
+\doiurl{10.1038/s41598-026-65719-7}
+\end{barticle}
+\endbibitem
+
+%%% 13
+\bibitem[\protect\citeauthoryear{Zhang et~al.}{2024}]{zhang2024jpe}
+\begin{barticle}
+\bauthor{\bsnm{Zhang}, \binits{M.}},
+\bauthor{\bsnm{Cheng}, \binits{H.}},
+\bauthor{\bsnm{Yang}, \binits{P.}},
+\bauthor{\bsnm{Dong}, \binits{C.}},
+\bauthor{\bsnm{Zhao}, \binits{H.}},
+\bauthor{\bsnm{Wu}, \binits{Q.}},
+\bauthor{\bsnm{Quek}, \binits{T.Q.S.}}:
+\batitle{Adaptive routing design for flying ad hoc networks: A joint prediction
+  approach}.
+\bjtitle{IEEE Transactions on Vehicular Technology}
+\bvolume{73}(\bissue{2}),
+\bfpage{2593}--\blpage{2604}
+(\byear{2024})
+\doiurl{10.1109/TVT.2023.3317311}
+\end{barticle}
+\endbibitem
+
+%%% 14
+\bibitem[\protect\citeauthoryear{Huang et~al.}{2026}]{huang2026selfrepair}
+\begin{barticle}
+\bauthor{\bsnm{Huang}, \binits{Z.}},
+\bauthor{\bsnm{Li}, \binits{M.}},
+\bauthor{\bsnm{Li}, \binits{J.}},
+\bauthor{\bsnm{Zhang}, \binits{A.}},
+\bauthor{\bsnm{Pan}, \binits{S.}}:
+\batitle{A self-repairing routing algorithm for flying ad hoc networks based on
+  routing quality prediction}.
+\bjtitle{Vehicular Communications}
+\bvolume{61},
+\bfpage{101063}
+(\byear{2026})
+\doiurl{10.1016/j.vehcom.2026.101063}
+\end{barticle}
+\endbibitem
+
+%%% 15
+\bibitem[\protect\citeauthoryear{Masrur et~al.}{2025a}]{afar2023dataset}
+\begin{botherref}
+\oauthor{\bsnm{Masrur}, \binits{S.}},
+\oauthor{\bsnm{{\"O}zdemir}, \binits{{\"O}.}},
+\oauthor{\bsnm{G{\"u}rses}, \binits{A.}},
+\oauthor{\bsnm{G{\"u}ven{\c{c}}}, \binits{{\. I}.}},
+\oauthor{\bsnm{Sichitiu}, \binits{M.L.}}, et al.:
+{AERPAW} {Find A Rover} ({AFAR}) Challenge dataset.
+Dryad
+(2025).
+\doiurl{10.5061/dryad.18931zd4g}
+\end{botherref}
+\endbibitem
+
+%%% 16
+\bibitem[\protect\citeauthoryear{Masrur et~al.}{2025b}]{masrur2025afar}
+\begin{botherref}
+\oauthor{\bsnm{Masrur}, \binits{S.}},
+\oauthor{\bsnm{{\"O}zdemir}, \binits{{\"O}.}},
+\oauthor{\bsnm{G{\"u}rses}, \binits{A.}},
+\oauthor{\bsnm{G{\"u}ven{\c{c}}}, \binits{{\. I}.}},
+\oauthor{\bsnm{Sichitiu}, \binits{M.L.}}, et al.:
+Collection: Datasets from {AFAR} Challenge.
+arXiv preprint arXiv:2505.06823
+(2025).
+\doiurl{10.48550/arXiv.2505.06823}
+\end{botherref}
+\endbibitem
+
+%%% 17
+\bibitem[\protect\citeauthoryear{{NASA Shuttle Radar Topography Mission
+  (SRTM)}}{2013}]{srtm2013}
+\begin{botherref}
+\oauthor{\bsnm{{NASA Shuttle Radar Topography Mission (SRTM)}}}:
+Shuttle Radar Topography Mission ({SRTM}) Global, 1 arc second.
+OpenTopography
+(2013).
+\doiurl{10.5069/G9445JDF}
+\end{botherref}
+\endbibitem
+
+%%% 18
+\bibitem[\protect\citeauthoryear{Farr et~al.}{2007}]{farr2007srtm}
+\begin{barticle}
+\bauthor{\bsnm{Farr}, \binits{T.G.}},
+\bauthor{\bsnm{Rosen}, \binits{P.A.}},
+\bauthor{\bsnm{Caro}, \binits{E.}},
+\bauthor{\bsnm{Crippen}, \binits{R.}}, \betal:
+\batitle{The {Shuttle Radar Topography Mission}}.
+\bjtitle{Reviews of Geophysics}
+\bvolume{45}(\bissue{2}),
+\bfpage{2004}
+(\byear{2007})
+\doiurl{10.1029/2005RG000183}
+\end{barticle}
+\endbibitem
+
+%%% 19
+\bibitem[\protect\citeauthoryear{Hosseinzadeh
+  et~al.}{2024}]{hosseinzadeh2024sfaolsr}
+\begin{barticle}
+\bauthor{\bsnm{Hosseinzadeh}, \binits{M.}},
+\bauthor{\bsnm{Ali}, \binits{S.}},
+\bauthor{\bsnm{Rahmani}, \binits{A.M.}},
+\bauthor{\bsnm{Lansky}, \binits{J.}},
+\bauthor{\bsnm{Nulicek}, \binits{V.}},
+\bauthor{\bsnm{Yousefpoor}, \binits{M.S.}},
+\bauthor{\bsnm{Yousefpoor}, \binits{E.}},
+\bauthor{\bsnm{Darwesh}, \binits{A.}},
+\bauthor{\bsnm{Lee}, \binits{S.-W.}}:
+\batitle{A smart filtering-based adaptive optimized link state routing protocol
+  in flying ad hoc networks for traffic monitoring}.
+\bjtitle{Journal of King Saud University -- Computer and Information Sciences}
+\bvolume{36}(\bissue{4}),
+\bfpage{102034}
+(\byear{2024})
+\doiurl{10.1016/j.jksuci.2024.102034}
+\end{barticle}
+\endbibitem
+
+%%% 20
+\bibitem[\protect\citeauthoryear{Wu and Kim}{2026}]{wu2026smakf}
+\begin{barticle}
+\bauthor{\bsnm{Wu}, \binits{Y.}},
+\bauthor{\bsnm{Kim}, \binits{B.-S.}}:
+\batitle{Spatial correlation-aided multi-source asynchronous {Kalman} filter
+  for {SPMA} channel occupancy statistics estimation in multi-hop {UAV} ad hoc
+  networks}.
+\bjtitle{Aerospace}
+\bvolume{13}(\bissue{9}),
+\bfpage{780}
+(\byear{2026})
+\doiurl{10.3390/aerospace13090780}
+\end{barticle}
+\endbibitem
+
+%%% 21
+\bibitem[\protect\citeauthoryear{Huang et~al.}{2026}]{huang2026frolsr}
+\begin{barticle}
+\bauthor{\bsnm{Huang}, \binits{C.}},
+\bauthor{\bsnm{Dang}, \binits{X.}},
+\bauthor{\bsnm{Lin}, \binits{Y.}},
+\bauthor{\bsnm{Li}, \binits{S.}},
+\bauthor{\bsnm{Sun}, \binits{Y.}}:
+\batitle{{FR-OLSR}: A fast-response and reliable optimized link state routing
+  protocol for flying ad hoc networks}.
+\bjtitle{IEEE Wireless Communications Letters}
+\bvolume{15},
+\bfpage{6510}--\blpage{6514}
+(\byear{2026})
+\doiurl{10.1109/LWC.2026.3751395}
+\end{barticle}
+\endbibitem
+
+%%% 22
+\bibitem[\protect\citeauthoryear{Gangopadhyay and
+  Jain}{2023}]{gangopadhyay2023pmolsr}
+\begin{barticle}
+\bauthor{\bsnm{Gangopadhyay}, \binits{S.}},
+\bauthor{\bsnm{Jain}, \binits{V.K.}}:
+\batitle{A position-based modified {OLSR} routing protocol for flying ad hoc
+  networks}.
+\bjtitle{IEEE Transactions on Vehicular Technology}
+\bvolume{72}(\bissue{9}),
+\bfpage{12087}--\blpage{12098}
+(\byear{2023})
+\doiurl{10.1109/TVT.2023.3265704}
+\end{barticle}
+\endbibitem
+
+%%% 23
+\bibitem[\protect\citeauthoryear{Rahmani et~al.}{2022}]{rahmani2022olsrplus}
+\begin{barticle}
+\bauthor{\bsnm{Rahmani}, \binits{A.M.}},
+\bauthor{\bsnm{Ali}, \binits{S.}},
+\bauthor{\bsnm{Yousefpoor}, \binits{E.}},
+\bauthor{\bsnm{Yousefpoor}, \binits{M.S.}},
+\bauthor{\bsnm{Javaheri}, \binits{D.}},
+\bauthor{\bsnm{Lalbakhsh}, \binits{P.}},
+\bauthor{\bsnm{Hassan~Ahmed}, \binits{O.}},
+\bauthor{\bsnm{Hosseinzadeh}, \binits{M.}},
+\bauthor{\bsnm{Lee}, \binits{S.-W.}}:
+\batitle{{OLSR+}: A new routing method based on fuzzy logic in flying ad-hoc
+  networks ({FANETs})}.
+\bjtitle{Vehicular Communications}
+\bvolume{36},
+\bfpage{100489}
+(\byear{2022})
+\doiurl{10.1016/j.vehcom.2022.100489}
+\end{barticle}
+\endbibitem
+
+%%% 24
+\bibitem[\protect\citeauthoryear{Song et~al.}{2025}]{song2025rstrs}
+\begin{barticle}
+\bauthor{\bsnm{Song}, \binits{B.}},
+\bauthor{\bsnm{Yin}, \binits{J.}},
+\bauthor{\bsnm{Qiu}, \binits{X.}},
+\bauthor{\bsnm{Ke}, \binits{Y.}},
+\bauthor{\bsnm{Yu}, \binits{W.}},
+\bauthor{\bsnm{Xu}, \binits{L.}},
+\bauthor{\bsnm{Huang}, \binits{B.}},
+\bauthor{\bsnm{Yang}, \binits{Y.}}:
+\batitle{{RSTrS}: A reliable and stable data transmission scheme via {OLSR} and
+  network coding in {FANET}}.
+\bjtitle{IEEE Sensors Journal}
+\bvolume{25}(\bissue{3}),
+\bfpage{5529}--\blpage{5546}
+(\byear{2025})
+\doiurl{10.1109/JSEN.2024.3511934}
+\end{barticle}
+\endbibitem
+
+%%% 25
+\bibitem[\protect\citeauthoryear{Wang et~al.}{2025}]{wang2025ant}
+\begin{barticle}
+\bauthor{\bsnm{Wang}, \binits{C.-M.}},
+\bauthor{\bsnm{Yang}, \binits{S.}},
+\bauthor{\bsnm{Dong}, \binits{W.-Y.}},
+\bauthor{\bsnm{Zhao}, \binits{W.}},
+\bauthor{\bsnm{Lin}, \binits{W.}}:
+\batitle{A distributed hybrid proactive-reactive ant colony routing protocol
+  for highly dynamic {FANETs} with link quality prediction}.
+\bjtitle{IEEE Transactions on Vehicular Technology}
+\bvolume{74}(\bissue{1}),
+\bfpage{1817}--\blpage{1822}
+(\byear{2025})
+\doiurl{10.1109/TVT.2024.3463195}
+\end{barticle}
+\endbibitem
+
+%%% 26
+\bibitem[\protect\citeauthoryear{Ye et~al.}{2027}]{ye2027dalsp}
+\begin{barticle}
+\bauthor{\bsnm{Ye}, \binits{T.}},
+\bauthor{\bsnm{Qiao}, \binits{G.}},
+\bauthor{\bsnm{Yao}, \binits{S.}}:
+\batitle{{DALSP}: {DRQN}-enhanced {AODV} with {3D} link stability prediction
+  for {QoS}-energy aware routing in {UANETs}}.
+\bjtitle{Computer Networks}
+\bvolume{292},
+\bfpage{112902}
+(\byear{2027})
+\doiurl{10.1016/j.comnet.2026.112902}
+\end{barticle}
+\endbibitem
+
+%%% 27
+\bibitem[\protect\citeauthoryear{Deng et~al.}{2026}]{deng2026eret}
+\begin{barticle}
+\bauthor{\bsnm{Deng}, \binits{L.}},
+\bauthor{\bsnm{Wang}, \binits{Z.}},
+\bauthor{\bsnm{Zhang}, \binits{S.}},
+\bauthor{\bsnm{Qiu}, \binits{X.}},
+\bauthor{\bsnm{Tang}, \binits{M.}},
+\bauthor{\bsnm{Zhang}, \binits{F.}},
+\bauthor{\bsnm{Luo}, \binits{H.}}:
+\batitle{Adaptive routing for flying ad hoc network using evolvable route
+  expiration time}.
+\bjtitle{IEEE Transactions on Mobile Computing}
+\bvolume{25}(\bissue{10}),
+\bfpage{17455}--\blpage{17471}
+(\byear{2026})
+\doiurl{10.1109/TMC.2026.3694704}
+\end{barticle}
+\endbibitem
+
+%%% 28
+\bibitem[\protect\citeauthoryear{Tho et~al.}{2025}]{tho2025gpsrcb}
+\begin{barticle}
+\bauthor{\bsnm{Tho}, \binits{M.C.}},
+\bauthor{\bsnm{Binh}, \binits{L.H.}},
+\bauthor{\bsnm{Vo}, \binits{T.T.}}:
+\batitle{{GPSR-CB}: A novel routing algorithm for {FANET} using cross-layer
+  models in combination with multi-level backbone {UAV}}.
+\bjtitle{Ad Hoc Networks}
+\bvolume{173},
+\bfpage{103828}
+(\byear{2025})
+\doiurl{10.1016/j.adhoc.2025.103828}
+\end{barticle}
+\endbibitem
+
+%%% 29
+\bibitem[\protect\citeauthoryear{Sun et~al.}{2025}]{sun2025hqa}
+\begin{barticle}
+\bauthor{\bsnm{Sun}, \binits{C.}},
+\bauthor{\bsnm{Hou}, \binits{L.}},
+\bauthor{\bsnm{Yu}, \binits{S.}},
+\bauthor{\bsnm{Shu}, \binits{J.}}:
+\batitle{{HQA}: Hybrid {Q}-learning and {AODV} multi-path routing algorithm for
+  flying ad-hoc networks}.
+\bjtitle{Vehicular Communications}
+\bvolume{55},
+\bfpage{100947}
+(\byear{2025})
+\doiurl{10.1016/j.vehcom.2025.100947}
+\end{barticle}
+\endbibitem
+
+%%% 30
+\bibitem[\protect\citeauthoryear{Zhang et~al.}{2026}]{zhang2026bvlos}
+\begin{bchapter}
+\bauthor{\bsnm{Zhang}, \binits{W.}},
+\bauthor{\bsnm{Zhang}, \binits{W.}},
+\bauthor{\bsnm{Pang}, \binits{H.}},
+\bauthor{\bsnm{Tang}, \binits{H.}}:
+\bctitle{Physical layer sensing driven routing for {UAV} {BVLOS} networks: A
+  lightweight cross-layer approach}.
+In: \bbtitle{2026 IEEE 9th International Conference on Radio Frequency and
+  Antenna Technologies (RFAT)},
+pp. \bfpage{364}--\blpage{369}
+(\byear{2026}).
+\doiurl{10.1109/RFAT69041.2026.11634171}
+\end{bchapter}
+\endbibitem
+
+%%% 31
+\bibitem[\protect\citeauthoryear{Chong et~al.}{2025}]{chong2025psif}
+\begin{barticle}
+\bauthor{\bsnm{Chong}, \binits{J.}},
+\bauthor{\bsnm{Jia}, \binits{X.}},
+\bauthor{\bsnm{Yang}, \binits{Z.}}:
+\batitle{Toward routing in low-altitude drone networks: A physical
+  sensing-aided intelligent forwarding mechanism with deep learning}.
+\bjtitle{IEEE Internet of Things Journal}
+\bvolume{12}(\bissue{13}),
+\bfpage{25442}--\blpage{25456}
+(\byear{2025})
+\doiurl{10.1109/JIOT.2025.3560142}
+\end{barticle}
+\endbibitem
+
+%%% 32
+\bibitem[\protect\citeauthoryear{Priyadarshini and
+  Kumar}{2026}]{priyadarshini2026rnngan}
+\begin{barticle}
+\bauthor{\bsnm{Priyadarshini}, \binits{P.}},
+\bauthor{\bsnm{Kumar}, \binits{A.}}:
+\batitle{{RNN-GAN} probabilistic forecasting for chance-constrained {UAV-VANET}
+  routing}.
+\bjtitle{Ad Hoc Networks}
+\bvolume{188},
+\bfpage{104243}
+(\byear{2026})
+\doiurl{10.1016/j.adhoc.2026.104243}
+\end{barticle}
+\endbibitem
+
+%%% 33
+\bibitem[\protect\citeauthoryear{Turki and Takanobu}{2025}]{turki2025sarnet}
+\begin{bchapter}
+\bauthor{\bsnm{Turki}, \binits{H.E.}},
+\bauthor{\bsnm{Takanobu}, \binits{H.}}:
+\bctitle{Performance evaluation of {OLSR} vs. {SARNet} in search-and-rescue
+  {FANETs}}.
+In: \bbtitle{2025 IEEE International Symposium on Multi-Robot and Multi-Agent
+  Systems (MRS)}
+(\byear{2025}).
+\doiurl{10.1109/MRS66243.2025.11357263}
+\end{bchapter}
+\endbibitem
+
+%%% 34
+\bibitem[\protect\citeauthoryear{De~Couto et~al.}{2003}]{decouto2003etx}
+\begin{bchapter}
+\bauthor{\bsnm{De~Couto}, \binits{D.S.J.}},
+\bauthor{\bsnm{Aguayo}, \binits{D.}},
+\bauthor{\bsnm{Bicket}, \binits{J.}},
+\bauthor{\bsnm{Morris}, \binits{R.}}:
+\bctitle{A high-throughput path metric for multi-hop wireless routing}.
+In: \bbtitle{Proceedings of the 9th Annual International Conference on Mobile
+  Computing and Networking (MobiCom)},
+pp. \bfpage{134}--\blpage{146}
+(\byear{2003}).
+\doiurl{10.1145/938985.939000}
+\end{bchapter}
+\endbibitem
+
+%%% 35
+\bibitem[\protect\citeauthoryear{Gudmundson}{1991}]{gudmundson1991}
+\begin{barticle}
+\bauthor{\bsnm{Gudmundson}, \binits{M.}}:
+\batitle{Correlation model for shadow fading in mobile radio systems}.
+\bjtitle{Electronics Letters}
+\bvolume{27}(\bissue{23}),
+\bfpage{2145}--\blpage{2146}
+(\byear{1991})
+\doiurl{10.1049/el:19911328}
+\end{barticle}
+\endbibitem
+
+%%% 36
+\bibitem[\protect\citeauthoryear{{ITU-R}}{2019}]{itur526}
+\begin{botherref}
+\oauthor{\bsnm{{ITU-R}}}:
+Recommendation {ITU-R} {P.526}: Propagation by diffraction.
+International Telecommunication Union, Geneva
+(2019).
+\url{https://www.itu.int/rec/R-REC-P.526}
+\end{botherref}
+\endbibitem
+
+%%% 37
+\bibitem[\protect\citeauthoryear{Su et~al.}{2001}]{su2001mobility}
+\begin{barticle}
+\bauthor{\bsnm{Su}, \binits{W.}},
+\bauthor{\bsnm{Lee}, \binits{S.-J.}},
+\bauthor{\bsnm{Gerla}, \binits{M.}}:
+\batitle{Mobility prediction and routing in ad hoc wireless networks}.
+\bjtitle{International Journal of Network Management}
+\bvolume{11}(\bissue{1}),
+\bfpage{3}--\blpage{30}
+(\byear{2001})
+\doiurl{10.1002/nem.386}
+\end{barticle}
+\endbibitem
+
+%%% 38
+\bibitem[\protect\citeauthoryear{Wilcoxon}{1945}]{wilcoxon1945}
+\begin{barticle}
+\bauthor{\bsnm{Wilcoxon}, \binits{F.}}:
+\batitle{Individual comparisons by ranking methods}.
+\bjtitle{Biometrics Bulletin}
+\bvolume{1}(\bissue{6}),
+\bfpage{80}--\blpage{83}
+(\byear{1945})
+\doiurl{10.2307/3001968}
+\end{barticle}
+\endbibitem
+
+\end{thebibliography}

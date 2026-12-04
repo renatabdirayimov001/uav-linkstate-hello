@@ -20,3 +20,8 @@ data/dem/*
 Thumbs.db
 .vscode/
 .idea/
+paper/*.aux
+paper/*.log
+paper/*.blg
+paper/*.out
+paper/build.log
