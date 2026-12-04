@@ -14,14 +14,15 @@ from estimator.link_state import TimeoutEstimator, let_lower_bound
 class _AdaptiveTimeout(TimeoutEstimator):
     t_min, t_max = 0.5, 3.0
 
-    def __init__(self, r_eff, k=3):
+    def __init__(self, r_eff, k=3, t_scale=1.0):
         super().__init__(k=k, t_fixed=1.0)
         self.r_eff, self.T = r_eff, 1.0
+        self.t_scale = t_scale                  # tuning knob: multiplies the rule's interval
 
     def step(self, t, received, rss, dist, v_radial):
         s = super().step(t, received, rss, dist, v_radial)
         if received:
-            self.T = float(np.clip(self.rule(t, dist, v_radial), self.t_min, self.t_max))
+            self.T = float(np.clip(self.t_scale * self.rule(t, dist, v_radial), self.t_min, self.t_max))
         return s
 
     def next_interval(self):
@@ -48,8 +49,8 @@ class LetCdf(_AdaptiveTimeout):
     """Link-duration distribution (IEEE IoT J 2026), simplified: interval = 30th percentile
     of recent LET samples of the link divided by k (offline PSO / Q-learning omitted)."""
 
-    def __init__(self, r_eff, k=3, p=0.3):
-        super().__init__(r_eff, k)
+    def __init__(self, r_eff, k=3, p=0.3, t_scale=1.0):
+        super().__init__(r_eff, k, t_scale)
         self.p, self.lets = p, deque(maxlen=10)
 
     def rule(self, t, dist, vr):
@@ -62,8 +63,8 @@ class PredictionError(_AdaptiveTimeout):
     """Prediction-error rule (SFA-OLSR / GPSR+ style): the interval shrinks when the distance
     predicted from the previous HELLO deviates from the measured one."""
 
-    def __init__(self, r_eff, k=3, scale_m=10.0):
-        super().__init__(r_eff, k)
+    def __init__(self, r_eff, k=3, scale_m=10.0, t_scale=1.0):
+        super().__init__(r_eff, k, t_scale)
         self.scale, self.prev = scale_m, None
 
     def rule(self, t, dist, vr):

@@ -40,7 +40,8 @@ class FourStateEstimator:
                  m_enter=6.0, m_exit=8.0, slope_th=-1.5, horizon=5.0,
                  k_stable=5, k_deg=3, k_mid=None, m_recover=3, fast_recover=True,
                  adaptive=False, slope_on_ewma=False, margin_span=None,
-                 t_fixed=1.0, t_min=1.0, t_max=3.0, tau_sw=0.3, growth=1.5):
+                 t_fixed=1.0, t_min=1.0, t_max=3.0, tau_sw=0.3, growth=1.5,
+                 use=("pdr", "margin", "slope", "let"), tblk_mode="state"):
         self.p = dict(rss_th=rss_th, r_eff=r_eff, alpha=alpha, pdr_stable=pdr_stable,
                       m_enter=m_enter, m_exit=m_exit, slope_th=slope_th, horizon=horizon,
                       k_stable=k_stable, k_deg=k_deg, m_recover=m_recover,
@@ -53,6 +54,9 @@ class FourStateEstimator:
         self.state, self.ewma, self.miss, self.good = STABLE, None, 0, 0
         self.l_low, self.t_cur = np.inf, t_fixed
         self.ext_lifetime = np.inf               # optional terrain-predicted time to blockage
+        # ablation: inputs that drive the state machine; tblk_mode = "state" (t_blk acts on the
+        # state and the interval) or "interval" (t_blk only shortens the HELLO interval)
+        self.use, self.tblk_mode = set(use), tblk_mode
 
     def _slope(self):
         pts = [(t, r) for t, ok, r in self.hist if ok]
@@ -83,6 +87,17 @@ class FourStateEstimator:
         self.l_low = min(let_low, t_snr, t_blk) if self.state != STABLE else min(let_low, t_blk)
 
         margin = (self.ewma - p["rss_th"]) if self.ewma is not None else -np.inf
+        # inputs excluded by the ablation take neutral values in the state logic only
+        if "pdr" not in self.use:
+            pdr = 1.0
+        if "margin" not in self.use:
+            margin = np.inf
+        if "slope" not in self.use:
+            slope = 0.0
+        if "let" not in self.use:
+            let_low = np.inf
+        if self.tblk_mode == "interval":
+            t_blk = np.inf
         warn = (pdr < p["pdr_stable"] or margin < p["m_enter"]
                 or slope < p["slope_th"] or let_low < p["horizon"] or t_blk < p["horizon"])
         healthy = (pdr >= p["pdr_stable"] and margin >= p["m_exit"]

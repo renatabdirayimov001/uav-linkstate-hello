@@ -63,7 +63,9 @@ class Simulator:
         self.next_tc = 0.0
         self.m = dict(sent=0, delivered=0, delays=[], hello_bytes=0.0, hellos=0,
                       false_down=0.0, missed_down=0.0, link_time=0.0,
-                      det_delays=[], outage=0.0)
+                      det_delays=[], outage=0.0, breaks=0, warned=0, nh_changes=0,
+                      nh_checks=0)
+        self.prev_nh = {}
         self.phys_down_since = {}
         self.last_ok = {s: None for s in self.sources}
 
@@ -165,6 +167,13 @@ class Simulator:
                     heapq.heappush(pq, (nd, u))
         self.dist_gs = dist
         self.critical = {u: set() for u in range(self.N)}
+        for s_ in self.sources:                       # route churn of the traffic sources
+            nh = self.next_hops(s_, {s_})[:1]
+            nh = nh[0] if nh else None
+            if s_ in self.prev_nh:
+                self.m["nh_checks"] += 1
+                self.m["nh_changes"] += int(nh != self.prev_nh[s_])
+            self.prev_nh[s_] = nh
         for u in range(self.N):
             if u == self.gs:
                 continue
@@ -220,6 +229,8 @@ class Simulator:
             if s < th - 3:
                 if key not in self.phys_down_since:
                     self.phys_down_since[key] = (t, False)
+                    self.m["breaks"] += 1                # early warning: flagged at break onset
+                    self.m["warned"] += int(e.state != STABLE)
                 t0, done = self.phys_down_since[key]
                 if not done and not up:
                     self.m["det_delays"].append(t - t0)
@@ -282,4 +293,6 @@ class Simulator:
             "missed_down_%": 100 * m["missed_down"] / max(m["link_time"], 1e-9),
             "detect_delay_s": float(np.mean(m["det_delays"])) if m["det_delays"] else np.nan,
             "outage_%": 100 * m["outage"] / (T * len(self.sources)),
+            "early_warning_%": 100 * m["warned"] / max(m["breaks"], 1),
+            "route_change_%": 100 * m["nh_changes"] / max(m["nh_checks"], 1),
         }
