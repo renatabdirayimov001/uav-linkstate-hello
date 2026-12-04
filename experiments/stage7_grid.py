@@ -47,10 +47,11 @@ def summarise(df):
     keys = ["terrain", "n_uav", "speed", "method"]
     cols = ["pdr", "outage_%", "delay_p95_ms", "hello_Bps_per_node", "detect_delay_s",
             "missed_down_%", "false_down_%"]
-    g = df.groupby(keys)[cols]
-    out = g.mean().round(4)
-    out["pdr_ci95"] = (1.96 * g.pdr.std() / np.sqrt(g.pdr.count())).round(4)
-    out["runs"] = g.pdr.count()
+    grp = df.groupby(keys)
+    out = grp[cols].mean().round(4)
+    pdr = grp["pdr"]
+    out["pdr_ci95"] = (1.96 * pdr.std() / np.sqrt(pdr.count())).round(4)
+    out["runs"] = pdr.count()
     out.to_csv("results/stage7_summary.csv")
     return out
 
