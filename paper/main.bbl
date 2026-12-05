@@ -1,6 +1,6 @@
 %% BioMed_Central_Bib_Style_v1.01
 
-\begin{thebibliography}{38}
+\begin{thebibliography}{40}
 % BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
 \ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
 \ifx \binits  \undefined \def \binits#1{#1}\fi
@@ -290,6 +290,25 @@ Internet Engineering Task Force
 \endbibitem
 
 %%% 15
+\bibitem[\protect\citeauthoryear{Wang et~al.}{2026}]{wang2026edp}
+\begin{barticle}
+\bauthor{\bsnm{Wang}, \binits{J.}},
+\bauthor{\bsnm{Feng}, \binits{H.}},
+\bauthor{\bsnm{Chen}, \binits{J.}},
+\bauthor{\bsnm{Zhou}, \binits{L.}},
+\bauthor{\bsnm{Zhang}, \binits{M.}},
+\bauthor{\bsnm{Jiang}, \binits{C.}}:
+\batitle{{EDP} protocol: Advancing mobility-aware drone network connectivity
+  with adaptive routing}.
+\bjtitle{IEEE Transactions on Networking}
+\bvolume{34},
+\bfpage{2242}--\blpage{2255}
+(\byear{2026})
+\doiurl{10.1109/TON.2025.3639474}
+\end{barticle}
+\endbibitem
+
+%%% 16
 \bibitem[\protect\citeauthoryear{Masrur et~al.}{2025a}]{afar2023dataset}
 \begin{botherref}
 \oauthor{\bsnm{Masrur}, \binits{S.}},
@@ -304,7 +323,7 @@ Dryad
 \end{botherref}
 \endbibitem
 
-%%% 16
+%%% 17
 \bibitem[\protect\citeauthoryear{Masrur et~al.}{2025b}]{masrur2025afar}
 \begin{botherref}
 \oauthor{\bsnm{Masrur}, \binits{S.}},
@@ -319,7 +338,7 @@ arXiv preprint arXiv:2505.06823
 \end{botherref}
 \endbibitem
 
-%%% 17
+%%% 18
 \bibitem[\protect\citeauthoryear{{NASA Shuttle Radar Topography Mission
   (SRTM)}}{2013}]{srtm2013}
 \begin{botherref}
@@ -331,7 +350,7 @@ OpenTopography
 \end{botherref}
 \endbibitem
 
-%%% 18
+%%% 19
 \bibitem[\protect\citeauthoryear{Farr et~al.}{2007}]{farr2007srtm}
 \begin{barticle}
 \bauthor{\bsnm{Farr}, \binits{T.G.}},
@@ -347,7 +366,17 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 19
+%%% 20
+\bibitem[\protect\citeauthoryear{{ns-3 Consortium}}{2026}]{ns3}
+\begin{botherref}
+\oauthor{\bsnm{{ns-3 Consortium}}}:
+ns-3 Network Simulator, release 3.49.
+\url{https://www.nsnam.org}
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 21
 \bibitem[\protect\citeauthoryear{Hosseinzadeh
   et~al.}{2024}]{hosseinzadeh2024sfaolsr}
 \begin{barticle}
@@ -370,7 +399,7 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 20
+%%% 22
 \bibitem[\protect\citeauthoryear{Wu and Kim}{2026}]{wu2026smakf}
 \begin{barticle}
 \bauthor{\bsnm{Wu}, \binits{Y.}},
@@ -386,7 +415,7 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 21
+%%% 23
 \bibitem[\protect\citeauthoryear{Huang et~al.}{2026}]{huang2026frolsr}
 \begin{barticle}
 \bauthor{\bsnm{Huang}, \binits{C.}},
@@ -404,7 +433,7 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 22
+%%% 24
 \bibitem[\protect\citeauthoryear{Gangopadhyay and
   Jain}{2023}]{gangopadhyay2023pmolsr}
 \begin{barticle}
@@ -420,7 +449,7 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 23
+%%% 25
 \bibitem[\protect\citeauthoryear{Rahmani et~al.}{2022}]{rahmani2022olsrplus}
 \begin{barticle}
 \bauthor{\bsnm{Rahmani}, \binits{A.M.}},
@@ -442,7 +471,7 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 24
+%%% 26
 \bibitem[\protect\citeauthoryear{Song et~al.}{2025}]{song2025rstrs}
 \begin{barticle}
 \bauthor{\bsnm{Song}, \binits{B.}},
@@ -463,7 +492,7 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 25
+%%% 27
 \bibitem[\protect\citeauthoryear{Wang et~al.}{2025}]{wang2025ant}
 \begin{barticle}
 \bauthor{\bsnm{Wang}, \binits{C.-M.}},
@@ -481,7 +510,7 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 26
+%%% 28
 \bibitem[\protect\citeauthoryear{Ye et~al.}{2027}]{ye2027dalsp}
 \begin{barticle}
 \bauthor{\bsnm{Ye}, \binits{T.}},
@@ -497,7 +526,7 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 27
+%%% 29
 \bibitem[\protect\citeauthoryear{Deng et~al.}{2026}]{deng2026eret}
 \begin{barticle}
 \bauthor{\bsnm{Deng}, \binits{L.}},
@@ -517,7 +546,7 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 28
+%%% 30
 \bibitem[\protect\citeauthoryear{Tho et~al.}{2025}]{tho2025gpsrcb}
 \begin{barticle}
 \bauthor{\bsnm{Tho}, \binits{M.C.}},
@@ -533,7 +562,7 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 29
+%%% 31
 \bibitem[\protect\citeauthoryear{Sun et~al.}{2025}]{sun2025hqa}
 \begin{barticle}
 \bauthor{\bsnm{Sun}, \binits{C.}},
@@ -550,7 +579,7 @@ OpenTopography
 \end{barticle}
 \endbibitem
 
-%%% 30
+%%% 32
 \bibitem[\protect\citeauthoryear{Zhang et~al.}{2026}]{zhang2026bvlos}
 \begin{bchapter}
 \bauthor{\bsnm{Zhang}, \binits{W.}},
@@ -567,7 +596,7 @@ pp. \bfpage{364}--\blpage{369}
 \end{bchapter}
 \endbibitem
 
-%%% 31
+%%% 33
 \bibitem[\protect\citeauthoryear{Chong et~al.}{2025}]{chong2025psif}
 \begin{barticle}
 \bauthor{\bsnm{Chong}, \binits{J.}},
@@ -583,7 +612,7 @@ pp. \bfpage{364}--\blpage{369}
 \end{barticle}
 \endbibitem
 
-%%% 32
+%%% 34
 \bibitem[\protect\citeauthoryear{Priyadarshini and
   Kumar}{2026}]{priyadarshini2026rnngan}
 \begin{barticle}
@@ -599,7 +628,7 @@ pp. \bfpage{364}--\blpage{369}
 \end{barticle}
 \endbibitem
 
-%%% 33
+%%% 35
 \bibitem[\protect\citeauthoryear{Turki and Takanobu}{2025}]{turki2025sarnet}
 \begin{bchapter}
 \bauthor{\bsnm{Turki}, \binits{H.E.}},
@@ -613,7 +642,7 @@ In: \bbtitle{2025 IEEE International Symposium on Multi-Robot and Multi-Agent
 \end{bchapter}
 \endbibitem
 
-%%% 34
+%%% 36
 \bibitem[\protect\citeauthoryear{De~Couto et~al.}{2003}]{decouto2003etx}
 \begin{bchapter}
 \bauthor{\bsnm{De~Couto}, \binits{D.S.J.}},
@@ -629,7 +658,7 @@ pp. \bfpage{134}--\blpage{146}
 \end{bchapter}
 \endbibitem
 
-%%% 35
+%%% 37
 \bibitem[\protect\citeauthoryear{Gudmundson}{1991}]{gudmundson1991}
 \begin{barticle}
 \bauthor{\bsnm{Gudmundson}, \binits{M.}}:
@@ -642,7 +671,7 @@ pp. \bfpage{134}--\blpage{146}
 \end{barticle}
 \endbibitem
 
-%%% 36
+%%% 38
 \bibitem[\protect\citeauthoryear{{ITU-R}}{2019}]{itur526}
 \begin{botherref}
 \oauthor{\bsnm{{ITU-R}}}:
@@ -653,7 +682,7 @@ International Telecommunication Union, Geneva
 \end{botherref}
 \endbibitem
 
-%%% 37
+%%% 39
 \bibitem[\protect\citeauthoryear{Su et~al.}{2001}]{su2001mobility}
 \begin{barticle}
 \bauthor{\bsnm{Su}, \binits{W.}},
@@ -668,7 +697,7 @@ International Telecommunication Union, Geneva
 \end{barticle}
 \endbibitem
 
-%%% 38
+%%% 40
 \bibitem[\protect\citeauthoryear{Wilcoxon}{1945}]{wilcoxon1945}
 \begin{barticle}
 \bauthor{\bsnm{Wilcoxon}, \binits{F.}}:

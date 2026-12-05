@@ -2,7 +2,7 @@
 
     python paper/figures/make_figures.py
 
-Inputs: results/stage7_runs.csv, data/processed/afar.csv, results/stage3_best_params.json,
+Inputs: results/stage8_runs.csv, results/ns3_runs.csv, data/processed/afar.csv, results/stage3_best_params.json,
 data/dem/chimyon_srtm30.tif. Outputs: paper/figures/*.pdf
 """
 import json, os, sys
@@ -35,58 +35,111 @@ def ci95(x):
     return 1.96 * x.std(ddof=1) / np.sqrt(len(x))
 
 
-def fig_pareto(d):
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.9), sharey=False)
-    OFFS = {"flat": {"EE-Hello": (5, -3), "OLSR 2 s": (5, -3), "OLSR-SLD": (-5, -3), "LET-CDF": (-5, -3),
-                     "Fixed 1 s": (5, -10), "SFA-OLSR style": (5, 0), "ABNT style": (-5, -3)},
-            "mountain": {"EE-Hello": (5, -11), "OLSR 2 s": (5, 4), "OLSR-SLD": (-5, -9), "LET-CDF": (5, -3),
-                         "Fixed 1 s": (5, -3), "SFA-OLSR style": (-5, 4), "ABNT style": (-5, 4)}}
-    for ax, terr, title in zip(axes, ["flat", "mountain"], ["(a) Flat terrain", "(b) Mountain terrain (SRTM)"]):
-        offs = OFFS[terr]
-        g = d[d.terrain == terr].groupby("method")
-        m = g.agg(pdr=("pdr", "mean"), h=("hello_Bps_per_node", "mean"), e=("pdr", ci95))
-        for meth, r in m.iterrows():
-            s = SHORT[meth]
-            prop = meth.startswith("Proposed")
-            mk = {"Proposed, T = 1 s": "o", "Proposed, adaptive": "s", "Proposed, terrain-aware": "D"}.get(s, "o")
-            ax.errorbar(r.h, 100 * r.pdr, yerr=100 * r.e, fmt=mk, ms=6 if prop else 4.5,
-                        color=BLUE if prop else GRAY, mec="white", mew=0.8, elinewidth=1,
-                        capsize=0, zorder=3 if prop else 2, label=s if prop else None)
-            if not prop:
-                dx, dy = offs[s]
-                ax.annotate(s, (r.h, 100 * r.pdr), xytext=(dx, dy), textcoords="offset points",
-                            fontsize=6.5, color=INK2, ha="left" if dx > 0 else "right")
-        ax.set_title(title, loc="left", color=INK)
-        ax.set_xlabel("HELLO overhead (bytes/s per node)")
-        ax.set_ylabel("Packet delivery ratio (%)")
-    axes[0].legend(loc="lower right", fontsize=6.5, handletextpad=0.3)
-    fig.tight_layout(w_pad=2)
+FIXED = ["Proposed (fixed T = 1 s)", "Proposed (fixed T = 1.5 s)", "Proposed (fixed T = 2 s)",
+         "Proposed (fixed T = 2.5 s)", "Proposed (fixed T = 3 s)"]
+PA = "Proposed (adaptive T)"
+BASE = ["EE-Hello", "OLSR (HELLO 2 s)", "OLSR-SLD", "LET-CDF", "Fixed HELLO 1 s",
+        "Prediction-error (SFA-OLSR)", "Fuzzy beacon (ABNT)"]
+
+
+def sweep_set(d):
+    """Stage 8 runs restricted to the fixed-interval sweep scenarios (10 and 20 m/s)."""
+    sw = d[d.part == "sweep"]
+    sc = sw[["n_uav", "speed", "terrain"]].drop_duplicates()
+    mm = d[(d.part == "main")].merge(sc)
+    return pd.concat([sw, mm])
+
+
+def curve_gap(g, fixed, met="pdr"):
+    out = []
+    for k, r in g.groupby(["terrain", "n_uav", "speed", "seed"]):
+        f = r[r.method.isin(fixed)].sort_values("hello_Bps_per_node")
+        a = r[r.method == PA]
+        if len(f) >= 2 and len(a):
+            out.append(dict(terrain=k[0], n_uav=k[1], speed=k[2], seed=k[3],
+                            v=a[met].iloc[0] - np.interp(a.hello_Bps_per_node.iloc[0], f.hello_Bps_per_node, f[met])))
+    return pd.DataFrame(out)
+
+
+BMARK = {"EE-Hello": ("v", "#9a9a9a"), "OLSR (HELLO 2 s)": ("^", "#9a9a9a"), "OLSR-SLD": ("D", "#5f5f5f"),
+         "LET-CDF": ("P", "#9a9a9a"), "Fixed HELLO 1 s": ("X", "#3d3d3d"),
+         "Prediction-error (SFA-OLSR)": ("<", "#c46b2b"), "Fuzzy beacon (ABNT)": (">", "#8a4a1c")}
+
+
+def _panel(ax, g, fixed, title, offs=None):
+    m = g.groupby("method").agg(pdr=("pdr", "mean"), h=("hello_Bps_per_node", "mean"), e=("pdr", ci95))
+    f = m.loc[[x for x in fixed if x in m.index]].sort_values("h")
+    ax.plot(f.h, 100 * f.pdr, "-", color=BLUE, lw=1.2, alpha=0.55, zorder=2)
+    ax.errorbar(f.h, 100 * f.pdr, yerr=100 * f.e, fmt="o", ms=4, color="white", mec=BLUE, mew=1.1,
+                ecolor=BLUE, elinewidth=0.8, zorder=3, label="Proposed estimator, fixed T")
+    for meth, r in f.iterrows():
+        lab = meth.split("= ")[1].rstrip(")")
+        ax.annotate(lab, (r.h, 100 * r.pdr), xytext=(0, -11) if lab == "1 s" else (4, -9),
+                    textcoords="offset points", fontsize=6, color=BLUE, ha="center" if lab == "1 s" else "left")
+    r = m.loc[PA]
+    ax.errorbar(r.h, 100 * r.pdr, yerr=100 * r.e, fmt="s", ms=6.5, color=BLUE, mec="white", mew=0.8,
+                elinewidth=1, zorder=4, label="Proposed, adaptive T")
+    for meth in BASE:
+        if meth not in m.index:
+            continue
+        r = m.loc[meth]
+        mk, col = BMARK[meth]
+        ax.errorbar(r.h, 100 * r.pdr, yerr=100 * r.e, fmt=mk, ms=5, color=col, mec="white", mew=0.6,
+                    elinewidth=0.9, ecolor="#b0b0b0", zorder=2, label=SHORT[meth])
+    ax.set_title(title, loc="left", color=INK)
+    ax.set_xlabel("HELLO overhead (bytes/s per node)")
+
+
+def fig_pareto(d, ns):
+    s8 = sweep_set(d)
+    fig, axes = plt.subplots(1, 3, figsize=(7.2, 3.05))
+    _panel(axes[0], s8[s8.terrain == "flat"], FIXED, "(a) Python, flat")
+    _panel(axes[1], s8[s8.terrain == "mountain"], FIXED, "(b) Python, mountain (SRTM)")
+    _panel(axes[2], ns, FIXED[:3], "(c) ns-3, 802.11a (3 scenarios)")
+    axes[0].set_ylabel("Packet delivery ratio (%)")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=5, fontsize=6.5, bbox_to_anchor=(0.5, -0.02),
+               handletextpad=0.3, columnspacing=1.2)
+    fig.tight_layout(w_pad=1.0, rect=(0, 0.1, 1, 1))
     fig.savefig(f"{OUT}/fig_pareto.pdf")
 
 
-def fig_heatmap(d):
-    P = d.pivot_table(index=["terrain", "n_uav", "speed", "seed"], columns="method", values="pdr")
+def fig_heatmap(d, ns):
+    s8 = sweep_set(d)
+    g = curve_gap(s8, FIXED)
+    cell = (100 * g.groupby(["terrain", "n_uav", "speed"]).v.mean()).unstack(2)
     cmap = LinearSegmentedColormap.from_list("div", ["#d6342f", "#efefef", "#1b64be"])
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.7))
-    for ax, meth, title in zip(axes, ["Proposed (fixed T = 1 s)", "Proposed (adaptive T)"],
-                               ["(a) Proposed, T = 1 s", "(b) Proposed, adaptive T"]):
-        diff = (100 * (P[meth] - P["Fixed HELLO 1 s"])).groupby(level=[0, 1, 2]).mean().unstack(2)
-        diff = diff.reindex(["flat", "mountain"], level=0)
-        im = ax.imshow(diff.values, cmap=cmap, vmin=-2.5, vmax=2.5, aspect="auto")
-        for (i, j), v in np.ndenumerate(diff.values):
-            ax.text(j, i, f"{v:+.2f}", ha="center", va="center", fontsize=7,
-                    color="white" if abs(v) > 1.6 else INK)
-        ax.set_xticks(range(3), [f"{int(c)} m/s" for c in diff.columns])
-        ax.set_yticks(range(len(diff)), [f"{'Flat' if t == 'flat' else 'Mountain'}, N = {n}" for t, n in diff.index]
-                      if ax is axes[0] else [])
-        ax.grid(False)
-        for s in ax.spines.values():
-            s.set_visible(False)
-        ax.axhline(2.5, color="white", lw=2)
-        ax.set_title(title + " vs Fixed 1 s", loc="left", color=INK)
-    cb = fig.colorbar(im, ax=axes, fraction=0.025, pad=0.02)
-    cb.set_label("Mean $\\Delta$PDR (percentage points)")
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.6), gridspec_kw=dict(width_ratios=[1, 1.25]))
+    im = a1.imshow(cell.values, cmap=cmap, vmin=-2.2, vmax=2.2, aspect="auto")
+    for (i, j), v in np.ndenumerate(cell.values):
+        a1.text(j, i, f"{v:+.2f}", ha="center", va="center", fontsize=7, color="white" if abs(v) > 1.5 else INK)
+    a1.set_xticks(range(cell.shape[1]), [f"{int(c)} m/s" for c in cell.columns])
+    a1.set_yticks(range(len(cell)), [f"{'Flat' if t == 'flat' else 'Mountain'}, N = {n}" for t, n in cell.index])
+    a1.grid(False)
+    for s in a1.spines.values():
+        s.set_visible(False)
+    a1.axhline(2.5, color="white", lw=2)
+    a1.set_title("(a) Python: adaptive T minus fixed-T curve", loc="left", color=INK)
+    cb = fig.colorbar(im, ax=a1, fraction=0.05, pad=0.03)
+    cb.set_label("$\\Delta$PDR (pp)")
     cb.outline.set_visible(False)
+    gn = curve_gap(ns, FIXED[:3])
+    gp = g
+    labels, xs = [], np.arange(3)
+    scen = [("flat", 20, 10.0), ("flat", 30, 20.0), ("mountain", 20, 20.0)]
+    for k, (t, n, v) in enumerate(scen):
+        for off, src, col, lab in [(-0.17, gp, GRAY, "Python (10 seeds)"), (0.17, gn, BLUE, "ns-3 (20 seeds)")]:
+            x = 100 * src[(src.terrain == t) & (src.n_uav == n) & (src.speed == v)].v.values
+            a2.bar(k + off, x.mean(), width=0.32, color=col, alpha=0.85, label=lab if k == 0 else None)
+            a2.errorbar(k + off, x.mean(), yerr=1.96 * x.std(ddof=1) / np.sqrt(len(x)), color=INK, lw=0.9, capsize=2)
+        labels.append(f"{'Flat' if t == 'flat' else 'Mountain'}\nN = {n}, {v:g} m/s")
+    a2.axhline(0, color=INK2, lw=0.7)
+    a2.set_xticks(xs, labels)
+    a2.set_ylabel("$\\Delta$PDR vs fixed-T curve (pp)")
+    a2.set_title("(b) Same scenarios in Python and ns-3 (95% CI)", loc="left", color=INK)
+    a2.legend(loc="upper left", fontsize=6.5)
+    a2.grid(axis="x", visible=False)
+    fig.tight_layout(w_pad=1.5)
     fig.savefig(f"{OUT}/fig_heatmap.pdf")
 
 
@@ -196,6 +249,9 @@ def fig_terrain():
 
 
 if __name__ == "__main__":
-    runs = pd.read_csv("results/stage7_runs.csv")
-    fig_pareto(runs); fig_heatmap(runs); fig_terrain(); fig_trace()
+    runs = pd.read_csv("results/stage8_runs.csv")
+    ns = pd.read_csv("results/ns3_runs.csv")
+    fig_pareto(runs, ns); fig_heatmap(runs, ns)
+    if os.path.exists("data/dem/chimyon_srtm30.tif"):   # terrain and trace figures need the DEM / AFAR data
+        fig_terrain(); fig_trace()
     print("figures written to", OUT)

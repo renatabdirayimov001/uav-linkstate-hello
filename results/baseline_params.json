@@ -1,0 +1,28 @@
+{
+  "EE-Hello": {
+    "k": 4,
+    "t_scale": 0.75
+  },
+  "Fixed HELLO 1 s": {
+    "k": 2
+  },
+  "Fuzzy beacon (ABNT)": {
+    "k": 2,
+    "t_scale": 0.75
+  },
+  "LET-CDF": {
+    "k": 4,
+    "t_scale": 0.75
+  },
+  "OLSR (HELLO 2 s)": {
+    "k": 4
+  },
+  "OLSR-SLD": {
+    "k": 2,
+    "t_scale": 0.75
+  },
+  "Prediction-error (SFA-OLSR)": {
+    "k": 2,
+    "t_scale": 1.0
+  }
+}

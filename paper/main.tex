@@ -37,9 +37,9 @@
 
 \affil*[1]{\orgdiv{Department of Telecommunication Engineering}, \orgname{Tashkent University of Information Technologies named after Muhammad al-Khwarizmi}, \orgaddress{\street{108 Amir Temur Avenue}, \city{Tashkent}, \postcode{100084}, \country{Uzbekistan}}}
 
-\abstract{Link-state routing in unmanned aerial vehicle (UAV) swarms relies on HELLO messages to tell a live neighbour from a lost one. A fixed HELLO interval wastes control traffic on stable links and reacts slowly when a link breaks, while existing adaptive schemes set the interval from kinematics or neighbour counts and treat every link as either up or down. This paper proposes two coupled mechanisms. First, a per-link four-state estimator (Stable, Degrading, Broken, Recovering) fuses the smoothed delivery ratio, the signal-to-noise ratio (SNR) margin, the SNR trend and a lower confidence bound on the link expiration time, and it uses hysteresis with state-dependent break confirmation. Second, an adaptive HELLO interval is derived in closed form from the estimator: it is the largest interval that still allows a break to be confirmed before the pessimistic link lifetime expires. The estimator is first evaluated on real air-to-ground traces from the AERPAW AFAR campaign (292,455 samples). On held-out flights it detects link breaks 26\% faster than the standard three-miss timeout and raises 47\% fewer false alarms. Both mechanisms are then evaluated in a packet-level swarm simulator calibrated on the same traces and using SRTM terrain of a mountainous region, over 180 paired scenarios with 10--30 UAVs at 5--20\,m/s. At a fixed 1\,s interval, the estimator raises the packet delivery ratio by 0.60 percentage points over standard neighbour sensing (121 wins, 53 losses; Wilcoxon $p = 3\times10^{-8}$) and cuts outage time by 21\%. The adaptive interval reduces HELLO overhead by 27\% without lowering delivery and outperforms two adaptive baselines in delivery and overhead at the same time.}
+\abstract{Link-state routing in UAV swarms learns that a neighbour is lost only after several HELLO messages are missed, and the HELLO interval trades detection speed against control overhead. This paper proposes a per-link four-state estimator (Stable, Degrading, Broken, Recovering) that fuses delivery ratio, SNR margin and trend, and a confidence bound on the link expiration time, and an adaptive HELLO interval derived from it as the longest interval that confirms a break within the pessimistic link lifetime. On held-out real air-to-ground flights of the AERPAW AFAR campaign, the estimator detects breaks 26\% faster than the standard three-miss timeout and raises 47\% fewer false alarms (fewer in all eight flights, $p = 0.008$). In a simulator calibrated on the same traces, with SRTM mountain terrain and baselines tuned on separate seeds, the adaptive interval delivers 0.78 percentage points more packets than the same estimator with any fixed interval of equal overhead (120 paired scenarios, $p = 1.6\times10^{-4}$) and is not dominated by any of seven tuned baselines. An independent ns-3 implementation over the IEEE 802.11a MAC/PHY reproduces the method ranking (Spearman $\rho \ge 0.96$) and the gain over fixed intervals ($+0.49$\,pp, $p = 2.8\times10^{-4}$), though not in its mountain scenario.}
 
-\keywords{UAV swarm, FANET, link-state routing, HELLO interval, link quality estimation, hysteresis, link expiration time}
+\keywords{UAV swarm, FANET, link-state routing, HELLO interval, link quality estimation, hysteresis, link expiration time, ns-3}
 
 \maketitle
 
@@ -48,15 +48,15 @@
 
 UAV swarms used for search and rescue, mapping and monitoring need a multi-hop network that keeps working while the topology changes every few seconds~\cite{alam2022topology,wheeb2022topology,khoshvaght2025ci,fatemidokht2026survey}. In flying ad hoc networks (FANETs), proactive link-state protocols such as the Optimized Link State Routing protocol (OLSR)~\cite{rfc3626} remain popular because routes are ready before traffic arrives. Their weak point is neighbour sensing: a node learns that a link is lost only after several HELLO messages are missed. With the default 2\,s interval and three missed HELLOs, a broken link can stay in the routing table for about 6\,s, and packets keep flowing into it.
 
-Shortening the HELLO interval reduces this delay but raises the control overhead of every link, including the many links that are stable. This trade-off has motivated a large body of adaptive HELLO schemes, which tune the interval from UAV speed and density~\cite{mahmud2019eehello}, from a learned policy~\cite{ayub2022aihello,qiu2023drlmlsa}, from the distribution of link durations~\cite{xia2026hello}, or from fuzzy rules on buffer, energy and speed~\cite{singh2022abnt}. Prediction-based routing goes further and estimates when a link will expire, using kinematics, Kalman filters or neural predictors~\cite{song2026albp,shafi2026letmpr,zhang2024jpe,huang2026selfrepair}.
+Shortening the HELLO interval reduces this delay but raises the control overhead of every link, including the many links that are stable. This trade-off has motivated a large body of adaptive HELLO schemes, which tune the interval from UAV speed and density~\cite{mahmud2019eehello}, from a learned policy~\cite{ayub2022aihello,qiu2023drlmlsa}, from the distribution of link durations~\cite{xia2026hello}, or from fuzzy rules on buffer, energy and speed~\cite{singh2022abnt}. Prediction-based routing goes further and estimates when a link will expire, using kinematics, Kalman filters or neural predictors~\cite{song2026albp,shafi2026letmpr,zhang2024jpe,huang2026selfrepair,wang2026edp}.
 
-Three gaps remain. First, nearly all schemes treat a link as either up or down. They do not separate a short fade from a real break, nor a link that is degrading from one that is recovering, so a single noisy measurement can either trigger an unnecessary route change or be ignored until the link is gone. Second, adaptive intervals are chosen by heuristics, reinforcement learning or offline tuning; none gives an explicit rule that ensures a break is confirmed before the link is expected to expire, given the uncertainty of GPS positions and velocities. Third, most evaluations use unit-disk or free-space links over flat ground and report only delivery ratio and overhead. Few test the link estimator on measured traces, and few report detection delay, false alarms or outage time with statistical tests.
+Three gaps remain. First, nearly all schemes treat a link as either up or down. They do not separate a short fade from a real break, nor a link that is degrading from one that is recovering, so a single noisy measurement can either trigger an unnecessary route change or be ignored until the link is gone. Second, adaptive intervals are chosen by heuristics, reinforcement learning or offline tuning; none ties the interval explicitly to the time needed to confirm a break, given the uncertainty of GPS positions and velocities. Third, most evaluations use unit-disk or free-space links over flat ground, compare against baselines with untuned parameters, and rely on a single simulator. Few test the link estimator on measured traces, and few separate the benefit of adapting the interval from the benefit of simply probing less often.
 
 This paper addresses these gaps with a link estimator and a HELLO interval that are designed together. Its contributions are:
 \begin{enumerate}
 \item \textbf{A hysteretic four-state link estimator.} Each link is classified as Stable, Degrading, Broken or Recovering from the smoothed delivery ratio, the SNR margin, the SNR slope and a lower confidence bound on the link expiration time (LET). Entry and exit thresholds differ, and the number of missed HELLOs needed to declare a break depends on the current state, so fades are tolerated on stable links and breaks are confirmed quickly on degrading ones.
-\item \textbf{A confidence-bounded adaptive HELLO interval.} The interval of each node is derived in closed form from the pessimistic lifetime of its route-critical links, the switching time of the routing layer and the break-confirmation count of the estimator. It is long on stable links and short only where a break is likely.
-\item \textbf{Evaluation on real traces and in a calibrated swarm simulator.} The estimator is tested on held-out flights of the AERPAW AFAR air-to-ground campaign~\cite{afar2023dataset,masrur2025afar}. Both mechanisms are then tested in a packet-level simulator whose channel is calibrated on the same data and whose terrain comes from SRTM elevation data of a mountainous region~\cite{srtm2013,farr2007srtm}. Results cover 180 paired scenarios and seven baselines, with paired Wilcoxon signed-rank tests.
+\item \textbf{A confidence-bounded adaptive HELLO interval.} The interval of each node is derived in closed form from the pessimistic lifetime of its route-critical links, the switching time of the routing layer and the break-confirmation count of the estimator (Proposition~\ref{prop:interval}). It is long on stable links and short only where a break is likely.
+\item \textbf{A three-level evaluation.} The estimator is tested on held-out flights of the AERPAW AFAR air-to-ground campaign~\cite{afar2023dataset,masrur2025afar}. Both mechanisms are then tested in a packet-level simulator calibrated on the same data, with SRTM terrain of a mountainous region~\cite{srtm2013,farr2007srtm}, against seven baselines whose parameters are tuned on separate seeds, with an ablation, a sweep of fixed intervals and stress scenarios. Finally, the key scenarios are reproduced in an independent ns-3 implementation over the IEEE 802.11a MAC/PHY~\cite{ns3}.
 \end{enumerate}
 
 Section~\ref{sec:related} reviews related work. Section~\ref{sec:model} presents the system model. Sections~\ref{sec:estimator} and~\ref{sec:interval} describe the estimator and the adaptive interval. Section~\ref{sec:setup} describes the evaluation setup, Section~\ref{sec:results} reports the results, and Section~\ref{sec:conclusion} discusses limitations and concludes.
@@ -66,27 +66,30 @@ Section~\ref{sec:related} reviews related work. Section~\ref{sec:model} presents
 
 \paragraph{Adaptive HELLO intervals.} EE-Hello sets the interval from speed, airspace volume, swarm size and radio range, so that a HELLO is sent after a node has moved a given distance~\cite{mahmud2019eehello}. AI-Hello learns the same mapping with deep reinforcement learning and adds traffic information~\cite{ayub2022aihello}. DRL-MLsA uses a dueling deep Q-network driven by changes in the neighbour count~\cite{qiu2023drlmlsa}. Xia et al.\ model the cumulative distribution of link durations and choose the interval as a quantile, with the target probability tuned offline by particle swarm optimisation~\cite{xia2026hello}. ABNT uses fuzzy rules on buffer occupancy, energy and speed to set both the beacon interval and the neighbour timeout~\cite{singh2022abnt}. SFA-OLSR adapts the HELLO interval and the selection of multipoint relays from position-prediction error and LET~\cite{hosseinzadeh2024sfaolsr}. SMA-KF does not change the interval but estimates channel occupancy from sparse HELLOs with an asynchronous Kalman filter~\cite{wu2026smakf}. In all of these, the interval is driven by kinematics, density or node resources, and links are not classified beyond up and down.
 
-\paragraph{Link stability and prediction-based routing.} Many protocols weight routes by predicted link lifetime or quality. FR-OLSR ages the residual LET without extra control messages~\cite{huang2026frolsr}; PMOLSR and an LET-aware multipoint-relay scheme use position and LET inside OLSR~\cite{gangopadhyay2023pmolsr,shafi2026letmpr}; JPE predicts mobility, buffer state and LET with LSTM networks~\cite{zhang2024jpe}. Other OLSR extensions weight relay selection by link stability, coding gain or fuzzy rules~\cite{rahmani2022olsrplus,song2025rstrs}, and hybrid or AODV-based schemes add link-quality or 3D stability prediction~\cite{wang2025ant,ye2027dalsp}. Breakage-probability models give per-link maintenance intervals for directional links~\cite{song2026albp}. Huang et al.\ combine Kalman state estimation with LSTM residual learning to predict route-quality degradation and repair at-risk links before they break~\cite{huang2026selfrepair}. Deng et al.\ evolve the route expiration time from perceived topology dynamics~\cite{deng2026eret}. GPSR-CB adds link-quality monitoring and ACK feedback to geographic routing~\cite{tho2025gpsrcb}, and HQA switches between Q-learning and AODV using a Bayesian stability evaluator~\cite{sun2025hqa}. These works predict link failure well but do not use the prediction to set how often neighbours are probed.
+\paragraph{Analytic maintenance intervals.} Two recent works derive the probing or update rate analytically and are the closest in spirit to the interval rule proposed here. ALBP-D derives closed-form breakage-probability densities for directional millimetre-wave UAV links from distance and beam misalignment and sets a per-link maintenance interval from them~\cite{song2026albp}. It is purely kinematic, assumes directional antennas, and does not involve routing or alternative paths. EDP uses Kalman-filter state estimation for predictive flooding and route maintenance and triggers neighbour updates when the estimation covariance exceeds a threshold, with an analytic stability bound on the observation rate~\cite{wang2026edp}. Its trigger targets the accuracy of the position estimate, not the confirmation of a link break, and it does not use measured channel quality. The interval proposed here instead combines a kinematic lifetime bound with SNR trend and delivery ratio and sizes the interval so that the break-confirmation rule of the estimator fits inside the pessimistic lifetime.
+
+\paragraph{Link stability and prediction-based routing.} Many protocols weight routes by predicted link lifetime or quality. FR-OLSR ages the residual LET without extra control messages~\cite{huang2026frolsr}; PMOLSR and an LET-aware multipoint-relay scheme use position and LET inside OLSR~\cite{gangopadhyay2023pmolsr,shafi2026letmpr}; JPE predicts mobility, buffer state and LET with LSTM networks~\cite{zhang2024jpe}. Other OLSR extensions weight relay selection by link stability, coding gain or fuzzy rules~\cite{rahmani2022olsrplus,song2025rstrs}, and hybrid or AODV-based schemes add link-quality or 3D stability prediction~\cite{wang2025ant,ye2027dalsp}. Huang et al.\ combine Kalman state estimation with LSTM residual learning to predict route-quality degradation and repair at-risk links before they break~\cite{huang2026selfrepair}. Deng et al.\ evolve the route expiration time from perceived topology dynamics~\cite{deng2026eret}. GPSR-CB adds link-quality monitoring and ACK feedback to geographic routing~\cite{tho2025gpsrcb}, and HQA switches between Q-learning and AODV using a Bayesian stability evaluator~\cite{sun2025hqa}. These works predict link failure well but do not use the prediction to set how often neighbours are probed.
 
 \paragraph{State machines and blockage awareness.} Zhang et al.\ reconstruct RSSI trends with a fixed-point Kalman filter and use a three-stage hysteresis state machine with look-ahead penalties in BATMAN-adv~\cite{zhang2026bvlos}. This is the closest estimator design. It does not include a Recovering state with fast re-admission or a state-dependent break count, and it does not adapt the probing interval. PSIF predicts non-line-of-sight links in low-altitude networks with LSTM and forwards packets with a deep Q-network~\cite{chong2025psif}, and RNN-GAN forecasting provides probabilistic link-quality estimates for UAV-assisted vehicular routing~\cite{priyadarshini2026rnngan}. SARNet adds SINR-triggered topology updates to OLSR and reports that such triggers need hysteresis to scale~\cite{turki2025sarnet}.
 
-Table~\ref{tab:positioning} summarises the difference. To the best of our knowledge, no prior work couples a multi-state per-link estimator with an interval rule that guarantees break confirmation before the pessimistic link lifetime runs out.
+Table~\ref{tab:positioning} summarises the difference. To the best of our knowledge, no prior work couples a multi-state per-link estimator with an interval rule that sizes the probing period to the break-confirmation time within a confidence bound on the link lifetime.
 
 \begin{table}[t]
 \caption{Positioning against the closest works (-- = not used).}\label{tab:positioning}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep\fill}lllll}
 \toprule
-Work & States & Link estimate & Interval rule & Real traces \\
+Work & States & Link estimate & Interval rule & Validation \\
 \midrule
-EE-Hello~\cite{mahmud2019eehello} & 2 & kinematic & analytic, kinematic & -- \\
-DRL-MLsA~\cite{qiu2023drlmlsa} & 2 & neighbour count & learned (DQN) & -- \\
-Xia et al.~\cite{xia2026hello} & 2 & LET distribution & LET quantile, PSO-tuned & -- \\
-ABNT~\cite{singh2022abnt} & 2 & speed, load & fuzzy & -- \\
-SFA-OLSR~\cite{hosseinzadeh2024sfaolsr} & 2 & prediction error, LET & prediction error & -- \\
-Huang et al.~\cite{huang2026selfrepair} & 2 + risk & six indicators, Kalman--LSTM & fixed & -- \\
+EE-Hello~\cite{mahmud2019eehello} & 2 & kinematic & analytic, kinematic & simulation \\
+DRL-MLsA~\cite{qiu2023drlmlsa} & 2 & neighbour count & learned (DQN) & simulation \\
+Xia et al.~\cite{xia2026hello} & 2 & LET distribution & LET quantile, PSO-tuned & simulation \\
+ABNT~\cite{singh2022abnt} & 2 & speed, load & fuzzy & simulation \\
+SFA-OLSR~\cite{hosseinzadeh2024sfaolsr} & 2 & prediction error, LET & prediction error & simulation \\
+ALBP-D~\cite{song2026albp} & 2 & breakage prob.\ (kinematic) & analytic, per link & simulation \\
+EDP~\cite{wang2026edp} & 2 & Kalman state & covariance-triggered & ns-3 \\
 Zhang et al.~\cite{zhang2026bvlos} & 3 & RSSI trend (Kalman) & fixed & hardware \\
-\textbf{This work} & \textbf{4} & PDR, SNR, slope, LET bound & detection-bounded, closed form & $\checkmark$ (AFAR) \\
+\textbf{This work} & \textbf{4} & PDR, SNR, slope, LET bound & detection-bounded, closed form & \makecell[l]{real traces,\\two simulators} \\
 \botrule
 \end{tabular*}
 \end{table}
@@ -105,7 +108,7 @@ The swarm consists of $N$ UAVs and one ground station (GS). Routes are computed 
   prop/.style={box, draw=blue!60!black, fill=blue!6, thick},
   arr/.style={-{Stealth[length=2mm]}, thick}]
 \node[box] (rx) {HELLO reception\\(received?, SNR,\\position, velocity)};
-\node[prop, right=of rx] (obs) {Per-link observations\\$\hat p$, $m$, $s$, $\LET_{\mathrm{low}}$, $t_{\mathrm{blk}}$};
+\node[prop, right=of rx] (obs) {Per-link observations\\$\hat p$, $m$, $s$, $\LET_{\mathrm{low}}$};
 \node[prop, right=of obs] (fsm) {Four-state estimator\\Stable / Degrading /\\Broken / Recovering};
 \node[box, right=10mm of fsm] (route) {ETX routing with\\state penalties};
 \node[prop, below=8mm of fsm] (int) {Adaptive interval\\$T^{*}=\mathrm{clip}\big((\Llow-\tau_{\mathrm{sw}})/k_d\big)$};
@@ -122,19 +125,19 @@ The swarm consists of $N$ UAVs and one ground station (GS). Routes are computed 
 \caption{Proposed framework at node $i$. Shaded blocks are the contributions of this paper; the estimator feeds both the routing metric and the HELLO interval.}\label{fig:framework}
 \end{figure}
 
-\paragraph{Network and routing.} Each UAV $i$ broadcasts HELLOs with interval $T_i$. A HELLO carries the sender's position, velocity and neighbour list (24 bytes plus 8 bytes per neighbour). From the HELLOs received on link $(i,j)$, node $i$ runs a per-link estimator that outputs one of four states (Section~\ref{sec:estimator}). Topology is disseminated every 2\,s and routes to the GS are computed with Dijkstra's algorithm on ETX. Degrading links receive a weight penalty and Broken links are removed. Data packets are forwarded hop by hop with up to four MAC retries and one local detour.
+\paragraph{Network and routing.} Each UAV $i$ broadcasts HELLOs with interval $T_i$. A HELLO carries the sender's position, velocity and neighbour list (24 bytes plus 8 bytes per neighbour). From the HELLOs received on link $(i,j)$, node $i$ runs a per-link estimator that outputs one of four states (Section~\ref{sec:estimator}). Topology is disseminated every 2\,s and routes to the GS are computed with Dijkstra's algorithm on ETX. Degrading links receive a weight penalty and Broken links are removed. Data packets are forwarded hop by hop with up to four MAC transmission attempts and one local detour.
 
 \paragraph{Channel.} The received SNR on link $(i,j)$ at time $t$ is
 \begin{equation}
 \gamma_{ij}(t) = P_t - PL_0 - 10\,n\log_{10}\frac{d_{ij}(t)}{d_0} - S_{ij}(t) - L^{\mathrm{dif}}_{ij}(t) + G_{ij}(t) - N_0, \label{eq:snr}
 \end{equation}
-where $P_t = 20$\,dBm, $N_0 = -95$\,dBm, $n$ is the path-loss exponent, $S_{ij}$ is log-normal shadowing with standard deviation $\sigma$ and the spatial correlation model of Gudmundson~\cite{gudmundson1991}, $L^{\mathrm{dif}}_{ij}$ is terrain diffraction loss and $G_{ij}$ is Rician small-scale gain with $K = 10$\,dB. The values $n = 2.67$ and $\sigma = 6.6$\,dB are fitted on the AFAR measurements (Section~\ref{sec:setup}). A frame is received with probability
+where $P_t = 20$\,dBm, $N_0 = -95$\,dBm, $n$ is the path-loss exponent, $S_{ij}$ is log-normal shadowing with standard deviation $\sigma$ and the spatial correlation model of Gudmundson~\cite{gudmundson1991}, $L^{\mathrm{dif}}_{ij}$ is terrain diffraction loss and $G_{ij}$ is Rician small-scale gain with $K = 10$\,dB. The values $n = 2.67$ and $\sigma = 6.6$\,dB are fitted on the AFAR measurements (Section~\ref{sec:setup}). In the Python simulator a frame is received with probability
 \begin{equation}
 P_{\mathrm{succ}}(\gamma) = \frac{1}{1+\exp\!\big(-a(\gamma-\gamma_{50})\big)}, \label{eq:per}
 \end{equation}
-with $\gamma_{50} = 5$\,dB and $a = 1.5$\,dB$^{-1}$. The effective range $R_{\mathrm{eff}}$ is the distance at which the mean SNR equals $\gamma_{50}$.
+with $\gamma_{50} = 5$\,dB and $a = 1.5$\,dB$^{-1}$; in ns-3 the IEEE 802.11a error model decides reception (Section~\ref{sec:ns3setup}). The effective range $R_{\mathrm{eff}}$ is the distance at which the mean SNR equals $\gamma_{50}$.
 
-\paragraph{Terrain.} For the mountain scenarios, a 3\,km\,$\times$\,3\,km tile of SRTM GL1 elevation data (1 arc-second)~\cite{srtm2013,farr2007srtm} of the Chimgan--Charvak area, Uzbekistan, is used (Fig.~\ref{fig:terrain}). For each link, the terrain profile between the two UAVs is sampled, and the dominant obstacle gives a single knife-edge loss~\cite{itur526}
+\paragraph{Terrain.} For the mountain scenarios, SRTM GL1 elevation data (1 arc-second)~\cite{srtm2013,farr2007srtm} of the Chimgan--Charvak area, Uzbekistan, is used (Fig.~\ref{fig:terrain}). For each link, the terrain profile between the two UAVs is sampled, and the dominant obstacle gives a single knife-edge loss~\cite{itur526}
 \begin{equation}
 J(\nu) = 6.9 + 20\log_{10}\!\left(\sqrt{(\nu-0.1)^2+1}+\nu-0.1\right), \quad \nu > -0.78, \label{eq:knife}
 \end{equation}
@@ -146,28 +149,28 @@ where $\nu = h\sqrt{2(d_1+d_2)/(\lambda d_1 d_2)}$, $h$ is the height of the obs
 \caption{Terrain model. (a) Hill-shaded SRTM tile of the Chimgan--Charvak area used in the mountain scenarios. (b) Profile of the marked 1.2\,km link with both UAVs at 80\,m above ground: a ridge rises above the line of sight and causes a diffraction loss of about 29\,dB.}\label{fig:terrain}
 \end{figure}
 
-\paragraph{Mobility and traffic.} UAVs follow a 3D Gauss--Markov model at 50--120\,m above ground with mean speed $v \in \{5, 10, 20\}$\,m/s. The side of the area is $1000\sqrt{N/10}$\,m, so node density stays constant as $N$ grows. Four UAVs send status packets at 1\,packet/s to the GS, which is placed at the centre of the area. Positions reported in HELLOs carry GPS error with $\sigma_{\mathrm{GPS}} = 3$\,m.
+\paragraph{Mobility and traffic.} UAVs follow a 3D Gauss--Markov model at 50--120\,m above ground with mean speed $v \in \{5, 10, 20\}$\,m/s. The side of the area is $1000\sqrt{N/10}$\,m, so node density stays constant as $N$ grows. Four UAVs send status packets at 1\,packet/s to the GS, which is placed at the centre of the area. Positions reported in HELLOs carry GPS error with $\sigma_{\mathrm{GPS}} = 3$\,m. Stress scenarios add random-waypoint and zigzag (lawn-mower search) mobility, speeds of 30--40\,m/s, $N = 50$ and eight sources at 2\,packets/s (Section~\ref{sec:setup}).
 
 \paragraph{Kinematic link lifetime.} For an opening link with radial speed $v_r > 0$ and distance $d$, the link expiration time is $\LET = (R_{\mathrm{eff}} - d)/v_r$~\cite{su2001mobility}. GPS error affects both $d$ and $v_r$. Propagating it to first order gives
 \begin{equation}
 \sigma_{\LET} = \frac{1}{v_r}\sqrt{\sigma_{\mathrm{GPS}}^2 + \left(\LET\cdot\frac{\sqrt{2}\,\sigma_{\mathrm{GPS}}}{\Delta t}\right)^{2}}, \qquad
 \LET_{\mathrm{low}} = \max\!\left(\LET - z_{1-\epsilon}\,\sigma_{\LET},\, 0\right), \label{eq:letlow}
 \end{equation}
-where $\Delta t = 1$\,s is the velocity estimation window and $z_{1-\epsilon} = 1.645$ for $\epsilon = 0.05$. Under a Gaussian error model, the link outlives $\LET_{\mathrm{low}}$ with probability of about $1-\epsilon = 95\%$. For closing or parallel links ($v_r \le 0$) the bound is infinite.
+where $\Delta t = 1$\,s is the velocity estimation window and $z_{1-\epsilon} = 1.645$ for $\epsilon = 0.05$. Under a Gaussian error model the link outlives $\LET_{\mathrm{low}}$ with probability of about $1-\epsilon = 95\%$; Section~\ref{sec:coverage} checks this empirically. For closing or parallel links ($v_r \le 0$) the bound is infinite.
 
 %% ------------------------------------------------------------------
 \section{Four-state link estimator}\label{sec:estimator}
 
 The estimator updates once per HELLO slot. Its key idea is to read a missed HELLO in context: few misses are required to declare a break when the link was already degrading, and more when it was stable.
 
-\paragraph{Observations.} At each HELLO slot of link $(i,j)$, node $i$ records whether the HELLO arrived and, if so, its SNR. Over a window of $W = 8$ slots it computes the delivery ratio $\hat p$ (fraction of HELLOs received), the smoothed SNR $\bar\gamma$ (an exponentially weighted moving average with $\alpha = 0.3$) and the margin $m = \bar\gamma - \gamma_{50}$, the SNR slope $s$ (least-squares slope of $\bar\gamma$ over the received samples, in dB/s), the lower lifetime bound $\LET_{\mathrm{low}}$ of~\eqref{eq:letlow} and, optionally, the predicted time to terrain blockage $t_{\mathrm{blk}}$ (Section~\ref{sec:terrainaware}).
+\paragraph{Observations.} At each HELLO slot of link $(i,j)$, node $i$ records whether the HELLO arrived and, if so, its SNR. Over a window of $W = 8$ slots it computes the delivery ratio $\hat p$ (fraction of HELLOs received), the smoothed SNR $\bar\gamma$ (an exponentially weighted moving average with $\alpha = 0.3$) and the margin $m = \bar\gamma - \gamma_{50}$, the SNR slope $s$ (least-squares slope of $\bar\gamma$ over the received samples, in dB/s) and the lower lifetime bound $\LET_{\mathrm{low}}$ of~\eqref{eq:letlow}.
 
 From these it forms a warning condition and a health condition with different thresholds, which provides hysteresis:
 \begin{align}
-\mathrm{warn} &= [\hat p < p_s] \lor [m < m_{\mathrm{in}}] \lor [s < s_{\mathrm{th}}] \lor [\LET_{\mathrm{low}} < H] \lor [t_{\mathrm{blk}} < H], \label{eq:warn}\\
-\mathrm{healthy} &= [\hat p \ge p_s] \land [m \ge m_{\mathrm{out}}] \land [s \ge s_{\mathrm{th}}] \land [\LET_{\mathrm{low}} \ge H] \land [t_{\mathrm{blk}} \ge H], \label{eq:healthy}
+\mathrm{warn} &= [\hat p < p_s] \lor [m < m_{\mathrm{in}}] \lor [s < s_{\mathrm{th}}] \lor [\LET_{\mathrm{low}} < H], \label{eq:warn}\\
+\mathrm{healthy} &= [\hat p \ge p_s] \land [m \ge m_{\mathrm{out}}] \land [s \ge s_{\mathrm{th}}] \land [\LET_{\mathrm{low}} \ge H], \label{eq:healthy}
 \end{align}
-with $m_{\mathrm{out}} > m_{\mathrm{in}}$ and look-ahead horizon $H = 5$\,s. A link is \emph{trending} towards a break if $s < s_{\mathrm{th}}$, $m < m_{\mathrm{in}}$, $\LET_{\mathrm{low}} < H$ or $t_{\mathrm{blk}} < H$.
+with $m_{\mathrm{out}} > m_{\mathrm{in}}$ and look-ahead horizon $H = 5$\,s. A link is \emph{trending} towards a break if $s < s_{\mathrm{th}}$, $m < m_{\mathrm{in}}$ or $\LET_{\mathrm{low}} < H$.
 
 \paragraph{States and transitions.} Let $c$ be the number of consecutive missed HELLOs and $g$ the number of consecutive received ones. The transitions are shown in Fig.~\ref{fig:fsm} and listed in Table~\ref{tab:transitions}. The break thresholds satisfy $k_d \le k_m \le k_s$. On a stable link, a few missed HELLOs are most likely fades, so the estimator waits for $k_s$ misses. On a link that is already losing margin or separating, the same misses most likely mean a break, so $k_d$ misses are enough. When the HELLO interval is adaptive and may be long, a single miss on a stable link moves it to Degrading; this shortens the interval (Section~\ref{sec:interval}) before a break can go unnoticed for several seconds. A Broken link that returns with a strong HELLO and no downward trend is re-admitted directly to Stable (fast recovery); otherwise it passes through Recovering.
 
@@ -182,20 +185,14 @@ with $m_{\mathrm{out}} > m_{\mathrm{in}}$ and look-ahead horizon $H = 5$\,s. A l
 \node[st, fill=orange!12] (D) at (6.4,0) {Degrading};
 \node[st, fill=red!10] (B) at (6.4,-3.4) {Broken};
 \node[st, fill=magenta!8] (R) at (0,-3.4) {Recovering};
-% Stable <-> Degrading
 \draw[->, thick] ([yshift=1.5mm]S.east) -- node[lab, above]{warn, or $c \ge 1$ (adaptive $T$)} ([yshift=1.5mm]D.west);
 \draw[->, thick] ([yshift=-1.5mm]D.west) -- node[lab, below]{healthy} ([yshift=-1.5mm]S.east);
-% Degrading -> Broken
 \draw[->, thick] (D.south) -- node[lab, right]{$c \ge k_d$ if trending\\$c \ge k_m$ otherwise} (B.north);
-% Stable -> Broken (diagonal)
 \draw[->, thick] (S.south east) -- node[lab, pos=0.22, above right]{$c \ge k_s$} (B.north west);
-% Broken <-> Recovering
 \draw[->, thick] ([yshift=1.5mm]B.west) -- node[lab, above]{HELLO received} ([yshift=1.5mm]R.east);
 \draw[->, thick] ([yshift=-1.5mm]R.east) -- node[lab, below]{$c \ge k_d$} ([yshift=-1.5mm]B.west);
-% Recovering -> Stable / Degrading
 \draw[->, thick] (R.north) -- node[lab, left]{$g \ge m_r$ or strong HELLO,\\and healthy} (S.south);
 \draw[->, thick] (R.north east) -- node[lab, pos=0.22, above left]{otherwise} (D.south west);
-% fast recovery
 \draw[->, thick, dashed] (B.south) -- ++(0,-0.55) -- node[lab, below]{strong HELLO and not trending (fast recovery)} ++(-8.1,0) |- (S.west);
 \end{tikzpicture}%
 }
@@ -228,102 +225,99 @@ Recovering & Broken & $c \ge k_d$ \\
 %% ------------------------------------------------------------------
 \section{Confidence-bounded adaptive HELLO interval}\label{sec:interval}
 
-The HELLO interval of a link is chosen as the longest interval that still lets the estimator confirm a break, and the routing layer switch paths, before the pessimistic link lifetime runs out.
+The HELLO interval of a link is chosen as the longest interval for which the time from a break to the route switch stays within the pessimistic link lifetime.
 
 \subsection{Per-link interval}
 
-A link usually passes through Degrading before it breaks, and in that state $k_d$ consecutive misses confirm the break. Let $\Llow$ denote a pessimistic remaining lifetime of the link and $\tau_{\mathrm{sw}}$ the time the routing layer needs to switch to another path.
+A link usually passes through Degrading before it breaks, and in that state $k_d$ consecutive misses confirm the break. Let $L$ denote the realised remaining lifetime of a link at the time of its last received HELLO, $\Llow$ a pessimistic estimate of it, and $\tau_{\mathrm{sw}}$ the time the routing layer needs to switch to another path.
 
 \begin{proposition}\label{prop:interval}
-If HELLOs on a link are sent with interval $T$ and the link stays usable for at least $\Llow$, a break of the link is confirmed and the route is switched before the link expires whenever
+Consider a Degrading link whose lifetime estimate satisfies $\Pr(L \ge \Llow) \ge 1-\epsilon$, probed with HELLO interval $T$, and assume no false break is declared before the link expires. Let $D$ be the stale time, i.e.\ the time from the break to the route switch. Then $D \le k_d T + \tau_{\mathrm{sw}}$, and if
 \begin{equation}
-k_d\,T + \tau_{\mathrm{sw}} \le \Llow. \label{eq:condition}
+k_d\,T + \tau_{\mathrm{sw}} \le \Llow, \label{eq:condition}
 \end{equation}
-The largest interval that satisfies~\eqref{eq:condition}, limited to a practical range, is
+then with probability at least $1-\epsilon$ the stale time does not exceed the remaining useful lifetime, $D \le L$, so at least half of the time from the last HELLO to the route switch is spent on a working link. The largest interval that satisfies~\eqref{eq:condition}, limited to a practical range, is
 \begin{equation}
 T^{*} = \mathrm{clip}\!\left(\frac{\Llow - \tau_{\mathrm{sw}}}{k_d},\; T_{\min},\; T_{\max}\right). \label{eq:tstar}
 \end{equation}
 \end{proposition}
 
 \begin{proof}
-A break that starts at time $t_b$ is confirmed after $k_d$ consecutive missed HELLOs, i.e.\ no later than $t_b + k_d T$. Adding the switching time, the route is moved by $t_b + k_d T + \tau_{\mathrm{sw}}$. The estimator declares the link Degrading as soon as $\Llow$ falls below the horizon, so the earliest relevant break is bounded by $\Llow$ from the current time, and~\eqref{eq:condition} ensures the switch completes within it. Equation~\eqref{eq:tstar} is the largest $T$ that satisfies~\eqref{eq:condition}, clipped to $[T_{\min}, T_{\max}]$.
+After the break at time $t_b$ every HELLO is lost. In the Degrading state the $k_d$-th consecutive missed HELLO is expected no later than $t_b + k_d T$, which confirms the break; the route is switched $\tau_{\mathrm{sw}}$ later, so $D \le k_d T + \tau_{\mathrm{sw}}$. If~\eqref{eq:condition} holds, then $D \le \Llow$, and on the event $\{L \ge \Llow\}$, which has probability at least $1-\epsilon$, $D \le L$. The fraction of useful time is then $L/(L+D) \ge 1/2$. Equation~\eqref{eq:tstar} is the largest $T$ that satisfies~\eqref{eq:condition}, clipped to $[T_{\min}, T_{\max}]$; when the clip at $T_{\min}$ is active, \eqref{eq:condition} cannot be met and the guarantee does not apply.
 \end{proof}
 
-We use $T_{\min} = 1$\,s, $T_{\max} = 3$\,s and $\tau_{\mathrm{sw}} = 0.3$\,s. The pessimistic lifetime combines a kinematic and a channel term:
+The proposition is a design rule: it ties the probing period to the pessimistic lifetime, and the confidence level of $\Llow$ carries over to the stale-time guarantee. We use $T_{\min} = 1$\,s, $T_{\max} = 3$\,s and $\tau_{\mathrm{sw}} = 0.3$\,s. The pessimistic lifetime combines a kinematic and a channel term:
 \begin{equation}
-\Llow = \min\!\left(\LET_{\mathrm{low}},\; t_{\mathrm{snr}},\; t_{\mathrm{blk}}\right), \qquad
+\Llow = \min\!\left(\LET_{\mathrm{low}},\; t_{\mathrm{snr}}\right), \qquad
 t_{\mathrm{snr}} = \frac{\max(m,0)}{-s} \ \ \text{for } s < 0, \label{eq:llow}
 \end{equation}
 where $t_{\mathrm{snr}}$ is the time until the smoothed SNR reaches $\gamma_{50}$ if its current slope continues. On Stable links $t_{\mathrm{snr}}$ is left out, because a slope estimated from fading samples on a strong link is mostly noise. A Broken link uses $T_{\min}$ to detect a return quickly. A Recovering link multiplies its interval by 1.5 per HELLO, up to $T_{\max}$, so a returning link is not probed at full rate for long.
 
 \subsection{Node interval}
 
-A HELLO is a broadcast, so a node has a single interval for all its links. Node $i$ uses the smallest $T^{*}$ among its route-critical links, namely its current and backup next hops towards the GS and the neighbours that forward through it. A node without critical links uses the median $T^{*}$ of all its links. A uniform jitter of $\pm 10\%$ avoids synchronised HELLOs. As a result, nodes far from any route, or whose route links are long-lived, slow down, while nodes that carry traffic over a weakening link speed up.
-
-\subsection{Terrain-aware variant}\label{sec:terrainaware}
-
-Kinematics cannot foresee that a ridge will block a link that is otherwise in range. In the terrain-aware variant, each node predicts the positions of itself and of each neighbour over the next 6\,s with constant velocity, at steps of 0.5\,s, and evaluates the knife-edge loss~\eqref{eq:knife} along the predicted line of sight on an onboard elevation map. The first time at which this loss exceeds 6\,dB is $t_{\mathrm{blk}}$; if no blockage is predicted, $t_{\mathrm{blk}} = \infty$. The value enters~\eqref{eq:warn}, \eqref{eq:healthy} and~\eqref{eq:llow}. The cost is one terrain-profile evaluation per neighbour and HELLO, which is small for a map of a few square kilometres.
-
-\subsection{Overhead}
-
-For a node with $b$ neighbours, the HELLO load is $(24 + 8b)/T$ bytes per second. Raising $T$ from 1\,s to 3\,s on the stable part of the swarm therefore cuts the HELLO load there by up to two thirds, while links near a break keep $T$ close to 1\,s.
+A HELLO is a broadcast, so a node has a single interval for all its links. Node $i$ uses the smallest $T^{*}$ among its route-critical links, namely its current and backup next hops towards the GS and the neighbours that forward through it. A node without critical links uses the median $T^{*}$ of all its links. A uniform jitter of $\pm 10\%$ avoids synchronised HELLOs. As a result, nodes far from any route, or whose route links are long-lived, slow down, while nodes that carry traffic over a weakening link speed up. For a node with $b$ neighbours the HELLO load is $(24 + 8b)/T$ bytes per second, so raising $T$ from 1\,s to 3\,s on the stable part of the swarm cuts the load there by up to two thirds.
 
 %% ------------------------------------------------------------------
 \section{Evaluation setup}\label{sec:setup}
 
-The evaluation has two parts: the estimator alone on measured air-to-ground traces, and both mechanisms inside a swarm simulator calibrated on the same traces.
+The evaluation has three parts: the estimator alone on measured air-to-ground traces, both mechanisms in a swarm simulator calibrated on the same traces, and an independent re-implementation of the key scenarios in ns-3.
 
 \subsection{Real traces}
 
-The AFAR dataset of the AERPAW testbed~\cite{afar2023dataset,masrur2025afar} contains flights in which a UAV receives signals from a ground rover. We use 14 flights with 17--397\,m separation and 292,455 samples at about 30\,Hz. A log-distance fit on these samples gives $n = 2.67$ (per-flight range 2.2--3.3) and $\sigma = 6.6$\,dB; these values set the simulator channel. The evaluation window of each flight runs from the first to the last valid sample while the UAV is airborne (above 10\,m). A \emph{break} is a run of invalid samples lasting at least 4\,s, and a \emph{fade} is such a run lasting 0.3--2\,s. HELLOs are emulated by sampling the trace at the HELLO times. Parameters are selected on the flights of teams 288 and 300 only (216 configurations); results are reported on the held-out flights of teams 301, 309 and 328. The proposed estimator ($k_s = 5$, $k_m = 4$, $k_d = 3$, $m_r = 3$, $p_s = 0.5$, $m_{\mathrm{in}} = 4$\,dB) is compared with the standard timeout rule after $k = 3$ and $k = 5$ missed HELLOs.
+The AFAR dataset of the AERPAW testbed~\cite{afar2023dataset,masrur2025afar} contains flights in which a UAV receives signals from a ground rover. We use 14 flights with 17--397\,m separation and 292,455 samples at about 30\,Hz. A log-distance fit on these samples gives $n = 2.67$ (per-flight range 2.2--3.3) and $\sigma = 6.6$\,dB; these values set the simulator channel. The evaluation window of each flight runs from the first to the last valid sample while the UAV is airborne (above 10\,m). A \emph{break} is a run of invalid samples lasting at least 4\,s, and a \emph{fade} is such a run lasting 0.3--2\,s. HELLOs are emulated by sampling the trace at the HELLO times. Parameters are selected on the flights of teams 288 and 300 only (216 configurations); results are reported on the eight held-out flights of teams 301, 309 and 328 (61 breaks). The proposed estimator ($k_s = 5$, $k_m = 4$, $k_d = 3$, $m_r = 3$, $p_s = 0.5$, $m_{\mathrm{in}} = 4$\,dB) is compared with the standard timeout rule after $k = 3$ and $k = 5$ missed HELLOs. Detection delays are compared break by break and false-alarm rates flight by flight, with the Wilcoxon signed-rank test~\cite{wilcoxon1945} and bootstrap confidence intervals.
 
 \subsection{Swarm simulator}
 
-The packet-level simulator of Section~\ref{sec:model} runs with a 0.1\,s time step for 300\,s, of which the first 20\,s are discarded. The test grid is $N \in \{10, 20, 30\}$ UAVs $\times$ $v \in \{5, 10, 20\}$\,m/s $\times$ \{flat, mountain\} terrain, with ten random seeds per cell, which gives 180 scenarios. All methods see the same mobility, channel realisation and traffic for a given seed, so results are compared pair by pair. The estimator parameters were tuned on separate seeds (100--102) in the 10-UAV, 10\,m/s scenario only: $k_s = 4$, $k_m = 3$, $k_d = 2$, $m_r = 1$, $p_s = 0.6$, $m_{\mathrm{in}} = 2$\,dB, $m_{\mathrm{out}} = 4$\,dB and $s_{\mathrm{th}} = -1.5$\,dB/s.
+The packet-level simulator of Section~\ref{sec:model} runs with a 0.1\,s time step for 300\,s, of which the first 20\,s are discarded. The main grid is $N \in \{10, 20, 30\}$ UAVs $\times$ $v \in \{5, 10, 20\}$\,m/s $\times$ \{flat, mountain\} terrain, with ten random seeds per cell, which gives 180 scenarios. All methods see the same mobility, channel realisation and traffic for a given seed, so results are compared pair by pair. The estimator parameters were tuned on separate seeds (100--102) in the 10-UAV, 10\,m/s scenario only: $k_s = 4$, $k_m = 3$, $k_d = 2$, $m_r = 1$, $p_s = 0.6$, $m_{\mathrm{in}} = 2$\,dB, $m_{\mathrm{out}} = 4$\,dB and $s_{\mathrm{th}} = -1.5$\,dB/s. They differ from the AFAR values ($k_d = 3$, $m_r = 3$) because the trace evaluation sees air-to-ground fades at a single receiver, whereas in the swarm a faster confirmation pays off because alternative paths exist.
 
-\subsection{Baselines}
+Three further experiments use the same simulator. The \emph{fixed-interval sweep} runs the proposed estimator with $T \in \{1, 1.5, 2, 2.5, 3\}$\,s in the 120 scenarios with $v \in \{10, 20\}$\,m/s, which traces the overhead--delivery curve that the estimator reaches without adaptation. The \emph{ablation} removes one element of the estimator at a time ($N = 20$, $v \in \{10, 20\}$\,m/s, both terrains, 40 paired runs per variant). The \emph{stress} set covers 30--40\,m/s, $N = 50$, random-waypoint and zigzag mobility, and eight sources at 2\,packets/s (200 paired runs per method).
 
-All baselines use the same routing, ETX metric and forwarding; only neighbour sensing and the HELLO interval differ (Table~\ref{tab:baselines}). The baselines marked ``style'' are re-implementations of the published ideas in the common simulator, not the original code.
+\subsection{Baselines and tuning}
+
+All baselines use the same routing, ETX metric and forwarding; only neighbour sensing and the HELLO interval differ (Table~\ref{tab:baselines}). They are re-implementations of the published interval rules in the common simulator, not the original code; the simplifications are listed in the code repository. For a fair comparison, every baseline was tuned with the same budget and the same training seeds and scenarios as the proposed estimator: the number of missed HELLOs $k \in \{2, 3, 4\}$ and, for adaptive schemes, a scale factor $\in \{0.75, 1, 1.5\}$ on the interval, selecting the configuration with the highest mean PDR (ties broken by lower overhead).
 
 \begin{table}[t]
-\caption{Compared methods.}\label{tab:baselines}
+\caption{Compared methods and tuned parameters ($k$ = missed HELLOs before a link is declared lost; scale = factor applied to the interval rule).}\label{tab:baselines}
 \footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lp{0.34\textwidth}l}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lp{0.36\textwidth}l}
 \toprule
-Method & HELLO interval & Link-loss rule \\
+Method & HELLO interval & Tuned parameters \\
 \midrule
-OLSR (HELLO 2\,s)~\cite{rfc3626} & 2\,s & 3 missed HELLOs \\
-Fixed HELLO 1\,s & 1\,s & 3 missed HELLOs \\
-EE-Hello~\cite{mahmud2019eehello} & from speed, density and range & 3 missed HELLOs \\
-OLSR-SLD~\cite{xia2026hello} & from the smallest neighbour LET & 3 missed HELLOs \\
-LET-CDF~\cite{xia2026hello} & quantile of neighbour LET distribution & 3 missed HELLOs \\
-SFA-OLSR style~\cite{hosseinzadeh2024sfaolsr} & shorter when prediction error grows & 3 missed HELLOs \\
-ABNT style~\cite{singh2022abnt} & fuzzy rules on speed and load & fuzzy neighbour timeout \\
+OLSR (HELLO 2\,s)~\cite{rfc3626} & 2\,s & $k = 4$ \\
+Fixed HELLO 1\,s & 1\,s & $k = 2$ \\
+EE-Hello~\cite{mahmud2019eehello} & neighbour moves 10\% of the range & $k = 4$, scale 0.75 \\
+OLSR-SLD~\cite{xia2026hello} & smallest neighbour LET divided by $k$ & $k = 2$, scale 0.75 \\
+LET-CDF~\cite{xia2026hello} & 30th percentile of recent LETs divided by $k$ & $k = 4$, scale 0.75 \\
+SFA-OLSR style~\cite{hosseinzadeh2024sfaolsr} & shorter when the position-prediction error grows & $k = 2$, scale 1 \\
+ABNT style~\cite{singh2022abnt} & fuzzy rules on relative speed & $k = 2$, scale 0.75 \\
 \midrule
-Proposed, $T = 1$\,s & 1\,s & four-state estimator \\
+Proposed, fixed $T$ & 1, 1.5, 2, 2.5 or 3\,s & four-state estimator \\
 Proposed, adaptive & $T^{*}$, Eq.~\eqref{eq:tstar} & four-state estimator \\
-Proposed, terrain-aware & $T^{*}$ with $t_{\mathrm{blk}}$ & four-state estimator \\
 \botrule
 \end{tabular*}
 \end{table}
 
+\subsection{ns-3 implementation}\label{sec:ns3setup}
+
+To check that the conclusions do not depend on the abstractions of the Python simulator, the estimator, the interval rule and the routing logic were re-implemented in ns-3.49~\cite{ns3}. The ns-3 model keeps the mobility model, the calibrated channel of~\eqref{eq:snr} (implemented as a propagation-loss model with the same shadowing, Rician fading and DEM-based knife-edge loss) and the routing rules, and replaces the rest with packet-level components. Nodes use the IEEE 802.11a ad hoc MAC and PHY with CSMA/CA, collisions and the SINR-based error model; HELLOs and data use the 18\,Mb/s OFDM mode, whose 50\% HELLO reception point (4.8\,dB SNR, measured with a two-node calibration run) matches $\gamma_{50} = 5$\,dB of~\eqref{eq:per}. The default preamble-detection threshold ($-82$\,dBm) is disabled, since it would cut every link below about 13\,dB SNR. HELLOs are real UDP broadcasts whose size grows with the neighbour list. Unlike the Python simulator, a receiver does not know when a HELLO was sent: it infers a miss when no HELLO arrives within 1.1 times the interval announced in the last HELLO plus 50\,ms, and it takes the neighbour position from the noisy GPS coordinates carried in the HELLO, dead-reckoned to the current time. Data packets are unicast frames with four MAC attempts and one re-send to the second-best next hop after a MAC failure. Three scenarios are simulated (flat, $N = 20$, 10\,m/s; flat, $N = 30$, 20\,m/s; mountain, $N = 20$, 20\,m/s) with 20 seeds and seven methods (Fixed 1\,s, OLSR-SLD, ABNT style, the proposed estimator with $T = 1$, 1.5 and 2\,s, and the adaptive interval), 420 runs in total.
+
 \subsection{Metrics and statistics}
 
-We report the packet delivery ratio (PDR, delivered over sent status packets); HELLO overhead (HELLO bytes per second per node); outage (share of time a source has no believed-valid route while a physical path exists); detection delay (time from a physical break to its detection); false down (share of link-time declared broken while the link is usable); and missed down (share of breaks never declared). For each pair of methods, the per-scenario differences are tested with the two-sided Wilcoxon signed-rank test~\cite{wilcoxon1945}, with zero differences split between ranks, over all 180 pairs and per terrain (90 pairs each). Means are reported with 95\% confidence intervals.
+We report the packet delivery ratio (PDR, delivered over sent status packets); HELLO overhead (HELLO bytes per second per node); outage (share of time a source receives no packet for more than 2\,s); detection delay (time from a physical break to its detection); false down (share of link-time declared broken while the link is usable); missed down (share of link-time declared usable while the link is broken); and end-to-end delay. For each pair of methods, the per-scenario differences are tested with the two-sided Wilcoxon signed-rank test~\cite{wilcoxon1945}. To measure the contribution of interval adaptation separately from the effect of probing less often, the PDR of the adaptive interval in each scenario is compared with the fixed-interval curve of the same estimator, linearly interpolated at the overhead that the adaptive interval actually used; means of these gaps are reported with 95\% bootstrap confidence intervals.
 
 %% ------------------------------------------------------------------
 \section{Results}\label{sec:results}
 
 \subsection{Estimator on real traces}
 
-Table~\ref{tab:afar} reports the held-out flights. At the same 1\,s interval, the proposed estimator detects breaks 26\% faster than the three-miss timeout, raises 47\% fewer false alarms and still detects every break. No single timeout achieves both: $k = 3$ is fast but noisy, while $k = 5$ is quiet but twice as slow and misses breaks. The adaptive interval sends 32\% fewer HELLOs and has the fewest false alarms, at about the detection delay of the three-miss timeout.
+Table~\ref{tab:afar} reports the held-out flights. At the same 1\,s interval, the proposed estimator detects breaks 26\% faster than the three-miss timeout (0.76 vs.\ 1.03\,s over 61 breaks; 95\% CI of the reduction 6--47\%, $p = 0.023$) and raises 47\% fewer false alarms (95\% CI 35--55\%), with fewer false alarms in every one of the eight flights ($p = 0.008$). It still detects every break. No single timeout achieves both: $k = 3$ is fast but noisy, while $k = 5$ is quiet but detects 63\% more slowly ($p = 2\times10^{-7}$) and misses breaks. The adaptive interval sends 32\% fewer HELLOs and has the fewest false alarms, at about the detection delay of the three-miss timeout.
 
 Figure~\ref{fig:trace} shows a held-out flight segment. The proposed estimator moves the link to Degrading as the signal approaches the decoding threshold, before each break, and keeps it Broken through short returns of the signal; the timeout rule switches between Stable and Broken without warning.
 
-The cost of hysteresis is visible in the fourth column of Table~\ref{tab:afar}: after a real break, the estimator waits for evidence of recovery, so more time is marked broken while the link is in fact back (1.6--2.3\% against 0.2--0.4\%). The adaptive interval also misses 8\% of breaks; these are abrupt drops from the Stable state that occur during a long interval.
+The cost of hysteresis is visible in the fourth column of Table~\ref{tab:afar}: after a real break, the estimator waits for evidence of recovery, so more time is marked broken while the link is in fact back (1.6--2.3\% against 0.2--0.4\%, higher in all eight flights). The adaptive interval also misses 8\% of breaks; these are abrupt drops from the Stable state that occur during a long interval.
 
 \begin{table}[t]
-\caption{Estimator performance on the held-out AFAR flights (teams 301, 309 and 328).}\label{tab:afar}
+\caption{Estimator performance on the held-out AFAR flights (teams 301, 309 and 328; 8 flights, 61 breaks).}\label{tab:afar}
 \footnotesize
 \begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccc}
 \toprule
@@ -343,28 +337,31 @@ Proposed, adaptive & 1.04 & \textbf{0.69} & 2.34 & \textbf{0.68} & 92 \\
 \caption{Held-out AFAR flight segment. Top: received signal strength of decoded samples and true breaks (shaded, at least 4\,s). Bottom: link state over time for the proposed estimator and the three-miss timeout, both with a 1\,s HELLO interval.}\label{fig:trace}
 \end{figure}
 
-\subsection{Swarm simulation}
+\subsection{Swarm simulation against tuned baselines}
 
-Table~\ref{tab:grid} gives the mean over all 180 test scenarios, and Fig.~\ref{fig:pareto} shows PDR against HELLO overhead per terrain. The proposed estimator has the shortest detection delay and the fewest missed breaks of all methods, with and without interval adaptation. The ABNT-style and SFA-OLSR-style baselines reach a slightly higher mean PDR, but they send 10--40\% more HELLO bytes than the proposed fixed-interval variant and 44--82\% more than the adaptive one.
+Table~\ref{tab:grid} gives the mean over the 180 scenarios of the main grid, with all baselines at their tuned parameters. Tuning made the baselines considerably stronger: four of the seven selected $k = 2$, and four of the five adaptive schemes selected the shorter interval (scale 0.75), i.e.\ aggressive detection at higher overhead.
+
+\paragraph{Estimator at a fixed interval.} At $T = 1$\,s, the four-state estimator reaches the same PDR as the tuned Fixed 1\,s timeout ($k = 2$; $+0.04$\,pp, $p = 0.69$) with 16\% less false-down time (lower in 176 of 180 scenarios, $p < 10^{-30}$), but it detects breaks 0.15\,s later and has more missed-down time, because the tuned timeout declares a link lost after only two misses. Against the RFC-default rule ($k = 3$) used in earlier runs of the same grid, the estimator raised PDR by 0.60\,pp ($p = 3\times10^{-8}$), and against the tuned OLSR with a 2\,s interval it raises PDR by 2.96\,pp ($p < 10^{-25}$). In the swarm, the estimator therefore offers a different operating point of the detection--stability trade-off rather than a strictly better one; on the real traces, where the timeouts are not tuned per scenario, it improves both sides at once.
+
+\paragraph{Adaptive interval against the baselines.} Figure~\ref{fig:pareto} shows PDR against HELLO overhead. The adaptive interval is not dominated by any baseline: every method with a higher PDR also sends more HELLO bytes, and LET-CDF is the only method dominated by another. It matches the PDR of OLSR-SLD ($-0.11$\,pp, $p = 0.39$) with 8.8\% less overhead ($p = 9\times10^{-11}$) and the PDR of LET-CDF ($+0.16$\,pp, $p = 0.11$) with 30\% less. Against the tuned Fixed 1\,s, SFA-OLSR-style and ABNT-style baselines it trades 0.36, 0.78 and 1.43\,pp of PDR for 20\%, 24\% and 45\% less overhead. Against EE-Hello and OLSR 2\,s it delivers 2.4--2.6\,pp more for about 27\% more overhead. End-to-end delay changes little: 7.9\,ms on average (P95 19.2\,ms) against 7.7\,ms (18.8\,ms) for Fixed 1\,s.
 
 \begin{table}[t]
-\caption{Mean results over all 180 test scenarios.}\label{tab:grid}
-\footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc}
+\caption{Mean results over the 180 scenarios of the main grid; baselines use their tuned parameters (Table~\ref{tab:baselines}). Sorted by HELLO overhead.}\label{tab:grid}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccccc}
 \toprule
-Method & PDR & \makecell{HELLO\\(B/s/node)} & \makecell{Outage\\(\%)} & \makecell{Detection\\delay (s)} & \makecell{False\\down (\%)} & \makecell{Missed\\down (\%)} \\
+Method & PDR & \makecell{HELLO\\(B/s/node)} & \makecell{Outage\\(\%)} & \makecell{Detection\\delay (s)} & \makecell{False\\down (\%)} & \makecell{Missed\\down (\%)} & \makecell{Delay\\P95 (ms)} \\
 \midrule
-EE-Hello & 0.945 & 47.5 & 5.56 & 1.73 & 1.59 & 14.2 \\
-OLSR (HELLO 2\,s) & 0.946 & 55.2 & 5.26 & 1.54 & 1.41 & 13.2 \\
-OLSR-SLD & 0.966 & 83.4 & 3.11 & 1.25 & 1.50 & 11.3 \\
-LET-CDF & 0.967 & 91.7 & 3.04 & 1.19 & 1.38 & 11.0 \\
-Fixed HELLO 1\,s & 0.968 & 103.4 & 2.81 & 1.09 & 0.88 & 9.4 \\
-SFA-OLSR style & 0.974 & 108.2 & 2.18 & 1.09 & 0.99 & 9.3 \\
-ABNT style & \textbf{0.978} & 137.0 & \textbf{1.89} & 0.99 & \textbf{0.82} & 8.1 \\
+EE-Hello & 0.946 & 59.0 & 5.36 & 2.33 & 1.13 & 17.1 & 21.6 \\
+OLSR (HELLO 2\,s) & 0.945 & 59.4 & 5.56 & 2.14 & 1.05 & 16.8 & 21.1 \\
+OLSR-SLD & 0.971 & 82.6 & 2.59 & 0.71 & 1.82 & 7.0 & 19.0 \\
+Fixed HELLO 1\,s & 0.974 & 94.3 & 2.21 & 0.60 & 1.24 & 5.8 & 18.8 \\
+SFA-OLSR style & 0.978 & 99.4 & 1.85 & 0.62 & 1.39 & 5.9 & 17.8 \\
+LET-CDF & 0.969 & 107.7 & 2.87 & 1.57 & 1.01 & 13.1 & 19.0 \\
+ABNT style & \textbf{0.985} & 136.5 & \textbf{1.25} & \textbf{0.49} & \textbf{0.99} & \textbf{4.6} & \textbf{16.7} \\
 \midrule
-Proposed, $T=1$\,s & 0.974 & 98.2 & 2.22 & \textbf{0.75} & 1.05 & \textbf{7.1} \\
-Proposed, adaptive & 0.970 & 75.3 & 2.71 & 0.84 & 1.53 & 8.3 \\
-Proposed, terrain-aware & 0.969 & 75.7 & 2.81 & 0.84 & 1.53 & 8.2 \\
+Proposed, adaptive & 0.970 & \textbf{75.3} & 2.71 & 0.84 & 1.53 & 8.3 & 19.2 \\
+Proposed, $T=1$\,s & 0.974 & 98.2 & 2.22 & 0.75 & 1.05 & 7.1 & 19.0 \\
 \botrule
 \end{tabular*}
 \end{table}
@@ -372,33 +369,28 @@ Proposed, terrain-aware & 0.969 & 75.7 & 2.81 & 0.84 & 1.53 & 8.2 \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_pareto.pdf}
-\caption{Packet delivery ratio against HELLO overhead (mean over 90 scenarios per terrain, error bars: 95\% confidence intervals). The proposed methods (blue) lie on or near the upper-left frontier in both terrains.}\label{fig:pareto}
+\caption{Packet delivery ratio against HELLO overhead (error bars: 95\% confidence intervals). The blue line is the proposed estimator with fixed intervals $T = 1$ to 3\,s; the square is the adaptive interval. (a, b) Python simulator, 60 scenarios per terrain ($v = 10$, 20\,m/s). (c) ns-3, three scenarios with 20 seeds each.}\label{fig:pareto}
 \end{figure}
 
-Table~\ref{tab:wilcoxon} reports the paired tests.
+\subsection{Contribution of interval adaptation}
 
-\paragraph{Contribution 1 (estimator).} Replacing the three-miss timeout with the four-state estimator at the same 1\,s interval raises PDR by 0.60 percentage points (pp) and lowers outage from 2.81\% to 2.22\%, a 21\% reduction ($p = 3\times10^{-8}$). The gain holds on both terrains: $+0.52$\,pp on flat ground ($p = 1.6\times10^{-4}$) and $+0.68$\,pp in the mountains ($p = 1.8\times10^{-4}$). Figure~\ref{fig:heatmap}a shows that it is positive in 16 of the 18 grid cells and largest in fast or dense swarms, where links break most often. The estimator also matches the PDR of the SFA-OLSR-style baseline (no significant difference, $p = 0.44$) with 9\% less overhead.
-
-\paragraph{Contribution 2 (adaptive interval).} With the adaptive interval, HELLO overhead falls by 27\% relative to Fixed 1\,s, while PDR does not decrease (kinematic variant $+0.20$\,pp, $p = 0.028$). Against the two adaptive baselines of the same overhead class, the proposed scheme is better in PDR and overhead at the same time: $+0.30$\,pp with 9\% less overhead than OLSR-SLD, and $+0.21$\,pp with 17.5\% less overhead than LET-CDF. Against the ABNT-style and SFA-OLSR-style baselines, it trades 0.6--0.9\,pp of PDR for 30--45\% less overhead.
-
-\paragraph{Terrain-aware variant.} Over the full grid, terrain blockage prediction gives no significant change relative to the kinematic interval ($p = 0.55$). Per scenario, it helps in sparse mountain swarms ($N = 10$: $+0.2$ to $+0.8$\,pp against Fixed 1\,s) but loses about 1.3\,pp at $N = 20$ and 10--20\,m/s. A likely cause is that predicted blockage also moves links to Degrading, and the resulting penalties cause route churn in dense swarms that already have alternative paths. We therefore report it as an ablation rather than a contribution.
+The comparison with baselines mixes two effects: how good the estimator is and how often it probes. The fixed-interval sweep separates them (Fig.~\ref{fig:pareto}, blue lines, and Table~\ref{tab:curve}). Over the 120 sweep scenarios, the adaptive interval lies above the fixed-interval curve of the same estimator: at the overhead it actually uses (72\,B/s per node), it delivers 0.78\,pp more than the interpolated curve (95\% CI 0.36--1.22\,pp, $p = 1.6\times10^{-4}$) and reduces outage by 0.79\,pp, i.e.\ by 17\% ($p = 2.9\times10^{-4}$). The gain holds on flat ground ($+0.49$\,pp, $p = 0.006$) and is larger in the mountains ($+1.08$\,pp, $p = 0.009$), and it grows with swarm size (Fig.~\ref{fig:heatmap}a): it exceeds 2\,pp in mountain swarms of 30 UAVs and is close to zero only in the sparser swarms at 20\,m/s (10--20 UAVs on flat ground, 10 UAVs in the mountains). For reference, a plain timeout with a fixed 1.5\,s interval uses about the same overhead (71\,B/s) and reaches 0.943, 1.6\,pp below the adaptive interval. Capping the interval at $T_{\max} = 2$\,s keeps the outage reduction ($-0.51$\,pp, $p = 2.8\times10^{-4}$) but halves the PDR gain.
 
 \begin{table}[t]
-\caption{Paired Wilcoxon signed-rank tests on PDR (180 scenario pairs; positive $\Delta$ favours the first method). Overhead and outage differences are relative to the second method.}\label{tab:wilcoxon}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccc}
+\caption{Adaptive interval minus the fixed-interval curve of the same estimator at equal HELLO overhead (mean over paired scenarios; 95\% bootstrap CI; Wilcoxon $p$).}\label{tab:curve}
+\footnotesize\setlength{\tabcolsep}{1pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llccccc}
 \toprule
-Comparison & $\Delta$PDR (pp) & Wins/losses & $p$ & $\Delta$HELLO & $\Delta$Outage (pp) \\
+Simulator & Scenarios & $n$ & $\Delta$PDR (pp) & $p$ & $\Delta$Outage (pp) & $p$ \\
 \midrule
-Proposed $T=1$\,s vs Fixed 1\,s & $+0.60$ & 121/53 & $3.0\times10^{-8}$ & $-5.1\%$ & $-0.59$ \\
-Proposed adaptive vs Fixed 1\,s & $+0.20$ & 101/72 & $0.028$ & $-27.2\%$ & $-0.11$ \\
-Terrain-aware vs Fixed 1\,s & $+0.05$ & 101/75 & $0.10$ & $-26.8\%$ & $0.00$ \\
-Terrain-aware vs OLSR-SLD & $+0.30$ & 119/53 & $4.2\times10^{-5}$ & $-9.3\%$ & $-0.30$ \\
-Terrain-aware vs LET-CDF & $+0.21$ & 99/69 & $0.030$ & $-17.5\%$ & $-0.22$ \\
-Terrain-aware vs SFA-OLSR style & $-0.57$ & 78/94 & $0.004$ & $-30.0\%$ & $+0.64$ \\
-Terrain-aware vs ABNT style & $-0.94$ & 68/102 & $2.0\times10^{-5}$ & $-44.7\%$ & $+0.93$ \\
-Terrain-aware vs adaptive & $-0.16$ & 41/46 & $0.55$ & $+0.6\%$ & $+0.11$ \\
-Proposed $T=1$\,s vs SFA-OLSR style & $-0.01$ & 91/83 & $0.44$ & $-9.3\%$ & $+0.04$ \\
+Python & all & 120 & $+0.78$ [0.36, 1.22] & $1.6\times10^{-4}$ & $-0.79$ [$-1.26$, $-0.33$] & $2.9\times10^{-4}$ \\
+Python & flat & 60 & $+0.49$ & 0.006 & -- & -- \\
+Python & mountain & 60 & $+1.08$ & 0.009 & -- & -- \\
+\midrule
+ns-3 & flat, 20 UAVs, 10\,m/s & 20 & $+0.52$ [0.30, 0.75] & $3.9\times10^{-4}$ & $-0.24$ [$-0.53$, 0.03] & 0.11 \\
+ns-3 & flat, 30 UAVs, 20\,m/s & 20 & $+0.78$ [0.40, 1.19] & $2.3\times10^{-3}$ & $-0.48$ [$-0.92$, $-0.03$] & 0.10 \\
+ns-3 & mount., 20 UAVs, 20\,m/s & 20 & $+0.16$ [$-0.29$, 0.65] & 0.87 & $+0.21$ [$-0.42$, 0.86] & 0.70 \\
+ns-3 & pooled & 60 & $+0.49$ [0.26, 0.73] & $2.8\times10^{-4}$ & $-0.17$ [$-0.46$, 0.12] & 0.13 \\
 \botrule
 \end{tabular*}
 \end{table}
@@ -406,19 +398,74 @@ Proposed $T=1$\,s vs SFA-OLSR style & $-0.01$ & 91/83 & $0.44$ & $-9.3\%$ & $+0.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_heatmap.pdf}
-\caption{Mean PDR difference to Fixed HELLO 1\,s per scenario (10 seeds each). (a) Proposed estimator with $T = 1$\,s. (b) Proposed estimator with the adaptive interval, which sends 27\% fewer HELLO bytes.}\label{fig:heatmap}
+\caption{PDR gain of the adaptive interval over the fixed-interval curve of the same estimator at equal overhead. (a) Python simulator, mean per grid cell (10 seeds). (b) The three ns-3 scenarios next to the same cells of the Python simulator.}\label{fig:heatmap}
 \end{figure}
+
+\subsection{Packet-level validation in ns-3}
+
+The ns-3 results agree with the Python simulator in ranking and, to a large extent, in magnitude (Fig.~\ref{fig:pareto}c, Fig.~\ref{fig:heatmap}b). Across the seven methods, the Spearman rank correlation between the two simulators is 0.96--1.00 for PDR and 0.96--1.00 for HELLO overhead in each scenario. Absolute PDR in ns-3 is 0.2--2.3\,pp lower, most in the dense fast scenario, which is expected from MAC contention and from the timeout-based detection of missed HELLOs; overhead differs by at most 10\%. The adaptive interval again lies above the fixed-interval curve on flat ground ($+0.52$ and $+0.78$\,pp, Table~\ref{tab:curve}), and the pooled gain over the three scenarios is $+0.49$\,pp ($p = 2.8\times10^{-4}$). In the mountain scenario the gain is not significant ($+0.16$\,pp, $p = 0.87$), whereas the Python simulator gives $+0.64$\,pp for the same cell with a wide interval. A plausible cause is that terrain blockage produces abrupt breaks, which a receiver in ns-3 must detect from timeouts of the announced interval, whereas the Python receiver knows every HELLO slot. Relations to the baselines are also preserved: in the flat 20-UAV scenario, the adaptive interval matches OLSR-SLD in PDR ($+0.14$\,pp, $p = 0.36$) with 13\% less overhead. Because ns-3 runs are deterministic for a given seed, the 280 flat-terrain runs were reproduced exactly on a second machine.
+
+\subsection{Ablation}
+
+Table~\ref{tab:ablation} removes one element of the estimator at a time (fixed $T = 1$\,s). Two elements carry most of the delivery gain. Without the soft routing penalties, Degrading and Recovering links are treated as fully usable: detection becomes faster, but false-down time more than doubles and PDR drops by 0.94\,pp ($p = 0.005$). Without the LET bound, the estimator loses its kinematic early warning: breaks are detected 0.22\,s later, missed-down time rises by 2.1\,pp, PDR drops by 0.84\,pp ($p = 0.019$) and outage rises from 3.2\% to 4.1\%. The state-dependent break count trades detection speed against false alarms, as designed: with a single threshold $k = 3$, detection is 0.32\,s slower and missed-down time 2.8\,pp higher, while false-down time is 0.2\,pp lower. The delivery-ratio input, the SNR margin and hysteresis each shorten detection slightly (by 0.02--0.04\,s, $p < 0.01$) and reduce missed-down time, fast recovery has a negligible effect, and none of them changes PDR significantly. The SNR slope has a negligible effect on every metric (at most 0.01\,s) in this channel model and could be dropped in a lighter implementation.
+
+\begin{table}[t]
+\caption{Ablation of the estimator ($T = 1$\,s; $N = 20$, 10 and 20\,m/s, both terrains; 40 paired runs). $\Delta$ = variant minus full estimator; $^{*}$ $p < 0.05$, $^{**}$ $p < 0.01$ (Wilcoxon).}\label{tab:ablation}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccc}
+\toprule
+Variant & PDR & $\Delta$PDR (pp) & \makecell{$\Delta$Detection\\delay (s)} & \makecell{$\Delta$False\\down (pp)} & \makecell{$\Delta$Missed\\down (pp)} \\
+\midrule
+Full estimator & 0.964 & -- & -- & -- & -- \\
+No soft routing penalties & 0.955 & $-0.94^{**}$ & $-0.26^{**}$ & $+1.67^{**}$ & $-2.45^{**}$ \\
+No LET bound & 0.956 & $-0.84^{*}$ & $+0.22^{**}$ & $-0.16^{**}$ & $+2.10^{**}$ \\
+Single break count $k = 3$ & 0.961 & $-0.26$ & $+0.32^{**}$ & $-0.20^{**}$ & $+2.80^{**}$ \\
+No SNR margin & 0.959 & $-0.51$ & $+0.02^{**}$ & $+0.00$ & $+0.29^{**}$ \\
+No hysteresis & 0.960 & $-0.44$ & $+0.02^{**}$ & $-0.02$ & $+0.18^{**}$ \\
+No fast recovery & 0.961 & $-0.25$ & $-0.01^{**}$ & $+0.01$ & $-0.10^{*}$ \\
+No delivery-ratio input & 0.964 & $-0.01$ & $+0.04^{**}$ & $-0.04^{**}$ & $+0.43^{**}$ \\
+No SNR slope & 0.965 & $+0.08$ & $+0.01^{*}$ & $+0.00$ & $-0.02$ \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{Stress scenarios}
+
+Table~\ref{tab:stress} reports harder conditions. The adaptive interval keeps the lowest overhead in all of them (17--24\% below Fixed 1\,s), but its PDR is also the lowest of the compared methods: 1.06\,pp below Fixed 1\,s on average ($p = 6\times10^{-11}$), and 0.9--1.6\,pp below it at 30--40\,m/s and with $N = 50$. At these speeds links last only a few seconds, so the clip at $T_{\min} = 1$\,s binds on most route-critical links and interval adaptation has little room left, while the stretched intervals on the remaining links still cost detection time. The ABNT-style baseline, which probes every 0.5\,s at high relative speed, keeps the highest PDR at 1.8--2.2 times the overhead.
+
+\begin{table}[t]
+\caption{Stress scenarios: PDR (HELLO overhead in B/s/node in parentheses); 10 seeds, both terrains, 10 and 20\,m/s unless stated.}\label{tab:stress}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccc}
+\toprule
+Method & 30--40\,m/s & $N = 50$ & Random waypoint & Zigzag search & \makecell{8 sources,\\2 pkt/s} \\
+\midrule
+Fixed HELLO 1\,s & 0.908 (93) & 0.948 (134) & 0.962 (92) & 0.939 (71) & 0.969 (97) \\
+OLSR-SLD & 0.922 (108) & 0.959 (137) & 0.962 (92) & 0.940 (77) & 0.964 (88) \\
+SFA-OLSR style & 0.935 (129) & 0.961 (149) & 0.963 (86) & 0.933 (64) & 0.973 (108) \\
+ABNT style & 0.949 (169) & 0.975 (221) & 0.980 (156) & 0.952 (106) & 0.979 (158) \\
+LET-CDF & 0.913 (151) & 0.948 (194) & 0.954 (110) & 0.937 (104) & 0.958 (120) \\
+\midrule
+Proposed, $T=1$\,s & 0.909 (97) & 0.949 (138) & 0.959 (95) & 0.930 (73) & 0.966 (98) \\
+Proposed, adaptive & 0.899 (76) & 0.932 (105) & 0.957 (75) & 0.927 (59) & 0.958 (74) \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{Empirical check of the lifetime bound}\label{sec:coverage}
+
+Proposition~\ref{prop:interval} relies on the coverage $\Pr(L \ge \Llow) \ge 1-\epsilon$. We checked it on 87,340 probes of opening, usable links in flat swarms of 20 UAVs at 10 and 20\,m/s (one probe per link and second, GPS noise as in the simulator). For non-trivial bounds ($\LET_{\mathrm{low}} > 0$), the kinematic event (distance exceeding $R_{\mathrm{eff}}$) happened after $\LET_{\mathrm{low}}$ in 98.2\% of the probes, above the design level of 95\%. When the realised lifetime is instead defined by the channel (mean SNR more than 3\,dB below $\gamma_{50}$ for at least 1\,s), coverage drops to 89.3\%, because shadowing can end a link before the kinematic range is reached; this is why the estimator also uses the SNR margin and trend and enters Degrading before the bound expires. In 71\% of the probes, $\LET_{\mathrm{low}}$ was below $k_d T_{\min} + \tau_{\mathrm{sw}} = 2.3$\,s, i.e.\ the clip at $T_{\min}$ was active and only the break confirmation at 1\,s applied; among the remaining probes, the condition $k_d T^{*} + \tau_{\mathrm{sw}} \le L$ held in 89.3\% of cases.
 
 %% ------------------------------------------------------------------
 \section{Discussion and conclusion}\label{sec:conclusion}
 
-The results show that most of the gain comes from how a missed HELLO is interpreted, not from sending more HELLOs. The estimator reads misses in context: on a strong, steady link they are treated as fades, and on a weakening or separating link as the start of a break. Degrading links are penalised rather than dropped, so traffic shifts early when an alternative exists. The adaptive interval then uses the same estimator to decide where probing can be slowed down.
+The results support two conclusions with different strength. The adaptive interval is the more robust contribution: in two independent simulators it delivers more packets than the same estimator with any fixed interval of equal overhead, so its benefit comes from where it probes and not only from probing less often, and it is not dominated by any tuned baseline. The four-state estimator clearly improves both detection delay and false alarms on real traces, but in the simulated swarm a timeout tuned to $k = 2$ reaches the same delivery ratio with faster detection and more false-down time. The ablation shows where the estimator earns its keep in the swarm: the LET bound and the soft penalties for degrading links each add about 0.9\,pp of delivery, and they are also what the adaptive interval builds on.
 
-\paragraph{Limitations.} The real-trace test uses air-to-ground links in open rural terrain; we found no public air-to-air dataset with long and varied separations, and the AERPAW air-to-air channel-sounding data cover only 18--22\,m. The swarm results come from a custom simulator whose channel is calibrated on measurements but whose MAC contention is simplified. The hysteresis that reduces false alarms also delays the re-admission of recovered links, which increases the time a link is wrongly marked broken. With long intervals, abrupt breaks from the Stable state can be missed (8\% on AFAR); a tighter $T_{\max}$ or a channel-aware cap would reduce this at some cost in overhead. Finally, terrain-aware blockage prediction did not give a significant gain over the full grid.
+\paragraph{Limitations.} The real-trace test uses air-to-ground links in open rural terrain; we found no public air-to-air dataset with long and varied separations, and the AERPAW air-to-air channel-sounding data cover only 18--22\,m. The hysteresis that reduces false alarms also delays the re-admission of recovered links (1.6--2.3\% of time wrongly broken on AFAR). With long intervals, abrupt breaks from the Stable state can be missed (8\% on AFAR). In the stress scenarios (30--40\,m/s, $N = 50$) the adaptive interval has the lowest delivery ratio of all compared methods; a speed-dependent $T_{\max}$ is a natural remedy. In ns-3, the gain over fixed intervals was not confirmed in the mountain scenario, where breaks are abrupt and misses must be inferred from timeouts. Terrain-aware blockage prediction, evaluated in an earlier version of this work, gave no significant gain over the kinematic interval ($p = 0.44$) and was removed from the method. The baselines are re-implementations of the published interval rules in a common framework rather than the original code. Finally, the early-warning capability of the estimator (a non-Stable state at break onset in about 90\% of simulated breaks) has no counterpart in two-state baselines and was therefore not used as a comparison metric.
 
-\paragraph{Future work.} Three directions follow. The first is to use the predicted blockage time only to shorten the HELLO interval, without changing the link state or its routing penalty, and to retest dense mountain scenarios. The second is validation in ns-3 with IEEE 802.11 contention. The third is a field test with a small swarm of four to five UAVs that records HELLO-level RSSI and delivery in mountainous terrain.
+\paragraph{Future work.} Three directions follow: a speed-dependent cap on the interval for very fast swarms; an extension of the ns-3 study to more scenarios, OLSR-native HELLO and TC handling and larger swarms; and a field test with a small swarm of four to five UAVs that records HELLO-level RSSI and delivery in mountainous terrain.
 
-\paragraph{Conclusion.} This paper proposed a hysteretic four-state link estimator and a closed-form HELLO interval bounded by the pessimistic link lifetime. On held-out real flights, the estimator detected breaks 26\% faster with 47\% fewer false alarms than the standard timeout. In 180 paired swarm scenarios it raised PDR by 0.60\,pp and reduced outage by 21\% at the same HELLO rate, and with the adaptive interval it cut HELLO overhead by 27\% without lowering delivery, outperforming two adaptive baselines in both delivery and overhead.
+\paragraph{Conclusion.} This paper proposed a hysteretic four-state link estimator and a closed-form HELLO interval bounded by the pessimistic link lifetime. On held-out real flights, the estimator detected breaks 26\% faster with 47\% fewer false alarms than the standard timeout. In a calibrated swarm simulator with tuned baselines, the adaptive interval delivered 0.78\,pp more packets than any fixed interval of the same estimator at equal overhead and was not dominated by any baseline; an independent ns-3 implementation reproduced the ranking of all methods and a pooled gain of 0.49\,pp over fixed intervals.
 
 \backmatter
 
@@ -432,8 +479,8 @@ The author thanks the AERPAW team for making the AFAR measurements publicly avai
 \item \textbf{Competing interests:} The author declares no competing interests.
 \item \textbf{Ethics approval and consent to participate:} Not applicable.
 \item \textbf{Consent for publication:} Not applicable.
-\item \textbf{Data availability:} The AFAR measurements are available from Dryad (doi:10.5061/dryad.18931zd4g) and the SRTM elevation data from OpenTopography (doi:10.5069/G9445JDF). Simulation outputs are available from the author on reasonable request.
-\item \textbf{Code availability:} The simulator and analysis scripts are available from the author on reasonable request and will be made public upon acceptance.
+\item \textbf{Data availability:} The AFAR measurements are available from Dryad (doi:10.5061/dryad.18931zd4g) and the SRTM elevation data from OpenTopography (doi:10.5069/G9445JDF). All simulation outputs (Python and ns-3) will be deposited with the code.
+\item \textbf{Code availability:} The Python simulator, the ns-3 program, the analysis scripts and the run logs will be made public with a Zenodo DOI upon acceptance.
 \item \textbf{Author contribution:} R.A. conceived the study, developed the methods and software, performed the experiments and wrote the manuscript.
 \end{itemize}
 
