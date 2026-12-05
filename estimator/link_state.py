@@ -237,3 +237,21 @@ class RssiLetEstimator(TimeoutEstimator):
         elif received:
             self.state = DEGRADING if score < self.score_th else STABLE
         return self.state
+
+
+class Rfc3626HysteresisEstimator(TimeoutEstimator):
+    """OLSR link hysteresis (RFC 3626, Sec. 14.3): link quality L is updated on every
+    expected HELLO, L <- (1 - s) L + s on reception and L <- (1 - s) L on a miss; the link
+    becomes usable when L > high and lost when L < low (defaults 0.5, 0.8, 0.3)."""
+
+    def __init__(self, scaling=0.5, high=0.8, low=0.3, t_fixed=1.0):
+        super().__init__(k=10 ** 6, t_fixed=t_fixed)
+        self.s, self.high, self.low, self.q = scaling, high, low, 1.0
+
+    def step(self, t, received, rss, dist, v_radial):
+        self.q = (1 - self.s) * self.q + (self.s if received else 0.0)
+        if self.state == STABLE and self.q < self.low:
+            self.state = BROKEN
+        elif self.state == BROKEN and self.q > self.high:
+            self.state = STABLE
+        return self.state
