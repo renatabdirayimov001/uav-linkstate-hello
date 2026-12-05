@@ -1,0 +1,227 @@
+=== T1 main grid (180 scenarios)
+                                       pdr  hello_Bps_per_node  control_Bps_per_node  outage_%  detect_censored_s  false_down_%  missed_down_%  delay_p95_ms
+method                                                                                                                                                      
+EE-Hello                             0.946              58.982               115.655     5.360              2.082         1.126         17.126        21.640
+OLSR (HELLO 2 s)                     0.945              59.427               116.220     5.556              1.939         1.048         16.817        21.068
+Proposed (adaptive T, own interval)  0.967              74.617               122.172     3.044              0.958         1.546          8.356        19.295
+RFC 3626 hysteresis                  0.961              74.974               109.743     3.762              0.336         5.733          2.587        18.360
+Proposed (adaptive T)                0.967              80.401               127.838     3.027              0.974         1.552          8.420        19.468
+OLSR-SLD                             0.971              82.569               127.948     2.589              0.826         1.820          7.035        18.956
+Fixed HELLO 1 s                      0.974              94.302               139.521     2.213              0.655         1.244          5.812        18.751
+Proposed (fixed T = 1 s)             0.975              98.128               145.391     2.183              0.814         1.050          7.061        19.167
+Prediction-error (SFA-OLSR)          0.978              99.350               144.728     1.849              0.687         1.386          5.906        17.807
+LET-CDF                              0.969             107.716               161.000     2.867              1.560         1.009         13.128        18.992
+Fuzzy beacon (ABNT)                  0.985             136.474               181.160     1.247              0.550         0.985          4.589        16.722
+
+=== pairwise (paired over 180)
+Proposed (fixed T = 1 s)       vs Fixed HELLO 1 s              dPDR +0.09 pp p=0.82 | HELLO +4.3% p=1.6e-14 | dFalse -0.194 pp (lower in 176/180) p=7.1e-31 | dDetect +0.159 s p=2.7e-31
+Proposed (fixed T = 1 s)       vs RFC 3626 hysteresis          dPDR +1.34 pp p=7.7e-07 | HELLO +31.1% p=2.7e-31 | dFalse -4.683 pp (lower in 180/180) p=2.7e-31 | dDetect +0.478 s p=2.7e-31
+Proposed (fixed T = 1 s)       vs OLSR (HELLO 2 s)             dPDR +3.02 pp p=1.3e-27 | HELLO +66.8% p=2.7e-31 | dFalse +0.002 pp (lower in 111/180) p=0.13 | dDetect -1.125 s p=2.7e-31
+Proposed (adaptive T, own inte vs Proposed (adaptive T)        dPDR +0.06 pp p=0.69 | HELLO -7.1% p=1.6e-28 | dFalse -0.007 pp (lower in 95/180) p=0.39 | dDetect -0.016 s p=5.7e-09
+Proposed (adaptive T, own inte vs OLSR (HELLO 2 s)             dPDR +2.26 pp p=2.8e-19 | HELLO +26.3% p=2.7e-31 | dFalse +0.498 pp (lower in 0/180) p=2.7e-31 | dDetect -0.981 s p=2.7e-31
+Proposed (adaptive T, own inte vs EE-Hello                     dPDR +2.11 pp p=7.9e-20 | HELLO +41.3% p=1.6e-15 | dFalse +0.420 pp (lower in 28/180) p=6e-26 | dDetect -1.124 s p=2.7e-31
+Proposed (adaptive T, own inte vs OLSR-SLD                     dPDR -0.41 pp p=0.013 | HELLO -6.4% p=3.8e-12 | dFalse -0.274 pp (lower in 166/180) p=1.5e-29 | dDetect +0.132 s p=1e-29
+Proposed (adaptive T, own inte vs Fixed HELLO 1 s              dPDR -0.67 pp p=7.1e-06 | HELLO -21.1% p=2.7e-31 | dFalse +0.302 pp (lower in 0/180) p=2.7e-31 | dDetect +0.303 s p=2.7e-31
+Proposed (adaptive T, own inte vs Prediction-error (SFA-OLSR)  dPDR -1.09 pp p=3.1e-10 | HELLO -23.9% p=2.8e-31 | dFalse +0.160 pp (lower in 43/180) p=1.1e-18 | dDetect +0.271 s p=2.7e-31
+Proposed (adaptive T, own inte vs LET-CDF                      dPDR -0.15 pp p=0.81 | HELLO -25.9% p=5.9e-28 | dFalse +0.537 pp (lower in 1/180) p=2.8e-31 | dDetect -0.601 s p=2.7e-31
+Proposed (adaptive T, own inte vs Fuzzy beacon (ABNT)          dPDR -1.74 pp p=1.4e-19 | HELLO -42.0% p=2.7e-31 | dFalse +0.560 pp (lower in 11/180) p=1.7e-29 | dDetect +0.408 s p=2.7e-31
+Proposed (adaptive T, own inte vs RFC 3626 hysteresis          dPDR +0.58 pp p=0.044 | HELLO -0.8% p=0.34 | dFalse -4.187 pp (lower in 180/180) p=2.7e-31 | dDetect +0.622 s p=2.7e-31
+false-down reduction T1 vs Fixed1: 15.6%
+
+=== adaptive interval statistics (main grid)
+                                     T_mean_s  T_at_min_%  T_at_max_%  T_changes_per_node_min  state_changes_per_link_min  brk_already_%  brk_missed_%
+method                                                                                                                                                
+Proposed (adaptive T)                    1.39       75.36       15.42                    12.6                       11.18          32.42         39.73
+Proposed (adaptive T, own interval)      1.37       77.09       14.47                    13.3                       11.35          32.44         39.40
+                          state_changes_per_link_min  ...  detect_after_onset_s
+method                                                ...                      
+Fixed HELLO 1 s                                 6.76  ...                  1.20
+Proposed (fixed T = 1 s)                       13.33  ...                  1.45
+
+[2 rows x 4 columns]
+
+=== curve gaps, Python (sweep scenarios: v in 10, 20)
+Proposed (adaptive T, own interval)  early-degrade curve  PDR +0.36 [-0.11, +0.80] p=0.043 n=120 | outage -0.31 [-0.79, +0.19] p=0.047 n=120
+Proposed (adaptive T, own interval)  plain curve          PDR +0.52 [+0.07, +0.94] p=0.00016 n=120 | outage -0.46 [-0.93, +0.03] p=0.0011 n=120
+Proposed (adaptive T)                early-degrade curve  PDR +0.20 [-0.21, +0.60] p=0.33 n=120 | outage -0.20 [-0.63, +0.23] p=0.18 n=120
+Proposed (adaptive T)                plain curve          PDR +0.21 [-0.20, +0.61] p=0.025 n=120 | outage -0.22 [-0.66, +0.23] p=0.041 n=120
+Proposed (adaptive T, legacy bound)  early-degrade curve  PDR +0.44 [-0.01, +0.86] p=0.035 n=120 | outage -0.46 [-0.91, +0.01] p=0.072 n=120
+Proposed (adaptive T, legacy bound)  plain curve          PDR +0.44 [+0.05, +0.82] p=0.0059 n=120 | outage -0.48 [-0.91, -0.09] p=0.0046 n=120
+  Proposed (adaptive T, own interval) flat: +0.19 p=0.13
+  Proposed (adaptive T, own interval) mountain: +0.53 p=0.14
+  by N: {10: 0.29, 20: 0.25, 30: 0.54}
+  adaptive HELLO overhead in sweep scenarios: 71.1 B/s/node
+a2a: requested-interval adaptive vs plain curve +0.10 [-0.30, +0.49] p=0.29 n=120
+   per channel: {'a2a_n2.0_s2': -0.33, 'a2a_n2.3_s4': 0.38, 'afar_losK': 0.26}
+                              pdr  hello_Bps_per_node  false_down_%
+method                                                             
+Fixed HELLO 1 s             0.973              91.412         0.801
+Fuzzy beacon (ABNT)         0.984             153.284         0.537
+OLSR-SLD                    0.974              78.770         1.144
+Proposed (adaptive T)       0.968              74.618         0.992
+Proposed (fixed T = 1 s)    0.972              92.965         0.665
+Proposed (fixed T = 1.5 s)  0.964              64.198         0.899
+Proposed (fixed T = 2 s)    0.955              48.828         1.071
+Proposed (fixed T = 3 s)    0.947              33.568         1.332
+RFC 3626 hysteresis         0.950              70.735         3.668
+group: requested-interval adaptive vs plain curve +0.13 [-1.53, +2.04] p=0.46 n=120
+                               pdr  hello_Bps_per_node  false_down_%
+method                                                              
+Fixed HELLO 1 s              0.957             103.945         1.207
+Fuzzy beacon (ABNT)          0.958             131.866         1.257
+OLSR-SLD                     0.941              73.053         1.863
+Prediction-error (SFA-OLSR)  0.941             102.931         1.395
+Proposed (adaptive T)        0.933              86.494         1.428
+Proposed (fixed T = 1 s)     0.946             105.572         1.006
+Proposed (fixed T = 1.5 s)   0.927              74.027         1.298
+Proposed (fixed T = 2 s)     0.923              56.227         1.544
+Proposed (fixed T = 3 s)     0.905              38.599         1.880
+RFC 3626 hysteresis          0.929              86.377         5.333
+
+=== stress (Python, 10 seeds, both terrains)
+set                               30-40 m/s  8 src   N=50    RWP  zigzag
+method                                                                  
+EE-Hello                              0.902  0.937  0.900  0.916   0.900
+Fixed HELLO 1 s                       0.908  0.969  0.948  0.962   0.939
+Fuzzy beacon (ABNT)                   0.949  0.979  0.975  0.980   0.952
+LET-CDF                               0.913  0.958  0.948  0.954   0.937
+OLSR-SLD                              0.922  0.964  0.959  0.962   0.940
+Prediction-error (SFA-OLSR)           0.935  0.973  0.961  0.963   0.933
+Proposed (adaptive T)                 0.891  0.961  0.942  0.951   0.924
+Proposed (adaptive T, speed cap)      0.902  0.964  0.946  0.957   0.925
+Proposed (fixed T = 1 s)              0.901  0.963  0.946  0.960   0.933
+RFC 3626 hysteresis                   0.857  0.951  0.935  0.943   0.895
+set                               30-40 m/s  8 src   N=50    RWP  zigzag
+method                                                                  
+EE-Hello                              137.0   70.0  107.0   67.0    52.0
+Fixed HELLO 1 s                        93.0   97.0  134.0   92.0    71.0
+Fuzzy beacon (ABNT)                   169.0  158.0  221.0  156.0   106.0
+LET-CDF                               151.0  120.0  194.0  110.0   104.0
+OLSR-SLD                              108.0   88.0  137.0   92.0    77.0
+Prediction-error (SFA-OLSR)           129.0  108.0  149.0   86.0    64.0
+Proposed (adaptive T)                  80.0   80.0  114.0   78.0    62.0
+Proposed (adaptive T, speed cap)      102.0   88.0  125.0   85.0    67.0
+Proposed (fixed T = 1 s)               96.0   99.0  138.0   94.0    73.0
+RFC 3626 hysteresis                    65.0   73.0   91.0   70.0    55.0
+stress Proposed (adaptive T) - Fixed HELLO 1 s: -1.16 pp p=7.2e-13
+stress Proposed (adaptive T, speed cap) - Proposed (adaptive T): +0.52 pp p=0.00028
+stress Proposed (adaptive T, speed cap) - Fixed HELLO 1 s: -0.64 pp p=3.9e-05
+stress Proposed (fixed T = 1 s) - Fixed HELLO 1 s: -0.46 pp p=0.0072
+
+=== interval ablation and sensitivity (N=20, v 10/20, both terrains, paired with Proposed (adaptive T) )
+IAbl: 8 s time window            PDR 0.956 dPDR -0.44 p=0.29 HELLO 80.7 (+1.1%) T_mean 1.41 Tmin% 72
+IAbl: T_min = 0.5 s              PDR 0.966 dPDR +0.52 p=0.21 HELLO 119.2 (+49.5%) T_mean 0.91 Tmin% 75
+IAbl: median over all links      PDR 0.942 dPDR -1.80 p=9.2e-05 HELLO 69.4 (-12.9%) T_mean 1.58 Tmin% 41
+IAbl: min over all links         PDR 0.972 dPDR +1.19 p=0.0043 HELLO 108.4 (+35.9%) T_mean 1.00 Tmin% 100
+IAbl: no Recovering backoff      PDR 0.955 dPDR -0.55 p=0.16 HELLO 80.3 (+0.7%) T_mean 1.40 Tmin% 74
+IAbl: no t_snr                   PDR 0.960 dPDR +0.01 p=0.86 HELLO 79.4 (-0.5%) T_mean 1.42 Tmin% 73
+Sens: 90% bound                  PDR 0.956 dPDR -0.40 p=0.11 HELLO 75.7 (-5.2%) T_mean 1.50 Tmin% 68
+Sens: 99% bound                  PDR 0.961 dPDR +0.08 p=0.68 HELLO 84.9 (+6.5%) T_mean 1.32 Tmin% 78
+Sens: H = 3 s                    PDR 0.961 dPDR +0.01 p=0.67 HELLO 80.4 (+0.8%) T_mean 1.42 Tmin% 72
+Sens: H = 8 s                    PDR 0.953 dPDR -0.71 p=0.042 HELLO 79.3 (-0.7%) T_mean 1.41 Tmin% 73
+Sens: penalty 1.2                PDR 0.961 dPDR +0.02 p=0.97 HELLO 81.4 (+2.1%) T_mean 1.39 Tmin% 74
+Sens: penalty 3                  PDR 0.948 dPDR -1.29 p=0.0057 HELLO 73.4 (-8.0%) T_mean 1.52 Tmin% 67
+Sens: tau_sw = 0.1 s             PDR 0.954 dPDR -0.68 p=0.16 HELLO 78.6 (-1.4%) T_mean 1.43 Tmin% 72
+Sens: tau_sw = 0.6 s             PDR 0.959 dPDR -0.09 p=0.24 HELLO 80.1 (+0.5%) T_mean 1.41 Tmin% 73
+base Proposed (adaptive T): PDR 0.960 HELLO 79.8 T_mean 1.42
+
+=== time step: mean |PDR(0.05)-PDR(0.1)| by method
+{'Fixed HELLO 1 s': 0.31, 'Proposed (adaptive T)': 0.53, 'Proposed (fixed T = 1 s)': -0.76, 'Proposed (fixed T = 1.5 s)': 0.45, 'Proposed (fixed T = 2 s)': 0.29, 'RFC 3626 hysteresis': 1.31}
+Spearman across methods dt 0.05 vs 0.1: 0.657
+
+=== ns-3 stage 11
+                                             pdr  hello_Bps_per_node  control_Bps_per_node  outage_%  detect_censored_s  false_down_%  delay_p95_ms
+method                                                                                                                                             
+Proposed (fixed T = 3 s, early degrade)    0.887              38.936                92.852     8.901              1.190         2.661         6.048
+Proposed (fixed T = 3 s)                   0.886              39.035                93.102     8.925              1.197         2.626         6.080
+Proposed (fixed T = 2 s, early degrade)    0.914              57.209               109.865     6.038              1.022         2.203         5.638
+Proposed (fixed T = 2 s)                   0.913              57.365               110.175     6.200              1.030         2.170         5.734
+Proposed (fixed T = 1.5 s, early degrade)  0.931              75.067               126.895     4.328              0.905         1.888         5.294
+Proposed (fixed T = 1.5 s)                 0.928              75.251               127.211     4.704              0.912         1.865         5.418
+RFC 3626 hysteresis                        0.930              78.733               113.198     4.818              0.283         6.325         4.694
+Proposed (adaptive T)                      0.937              82.152               133.243     3.844              0.885         2.164         5.037
+OLSR-SLD                                   0.945             104.982               153.537     2.964              0.739         2.330         4.729
+Fixed HELLO 1 s                            0.949             106.244               154.895     2.600              0.636         1.681         4.799
+Proposed (fixed T = 1 s, early degrade)    0.949             110.042               160.597     2.694              0.743         1.487         4.877
+Proposed (fixed T = 1 s)                   0.946             110.315               161.002     3.036              0.750         1.472         4.988
+Fuzzy beacon (ABNT)                        0.970             184.637               231.870     1.186              0.469         1.295         4.067
+ns-3 core: vs early-degrade curve PDR +0.21 [+0.04, +0.37] p=0.0097 n=160 | outage -0.15 [-0.34, +0.05] p=0.054 n=160
+   vs plain curve +0.52 [+0.36, +0.66] p=2.7e-10 n=160
+   flat: +0.22 p=0.028 n=80
+   mountain: +0.19 p=0.12 n=80
+   per scenario: {'flat_20_10': 0.07, 'flat_20_20': 0.39, 'flat_30_10': -0.06, 'flat_30_20': 0.48, 'mountain_20_10': 0.38, 'mountain_20_20': 0.32, 'mountain_30_10': 0.14, 'mountain_30_20': -0.08}
+ns-3 oracle: vs early-degrade curve PDR +0.56 [+0.28, +0.83] p=0.00021 n=60 | outage -0.47 [-0.83, -0.10] p=0.0067 n=60
+ns-3 group: vs early-degrade curve PDR -0.05 [-0.26, +0.18] p=0.36 n=80 | outage +0.04 [-0.28, +0.36] p=0.61 n=80
+ns-3 load: vs early-degrade curve PDR +0.17 [+0.09, +0.26] p=0.00041 n=80 | outage -0.00 [-0.05, +0.04] p=0.85 n=80
+ns-3 core Proposed (fixed T = 1 s) vs Fixed HELLO 1 s: dPDR -0.32 p=2.3e-05; dFalse -0.21 pp p=5.2e-28; HELLO +3.8%
+ns-3 core Proposed (fixed T = 1 s) vs RFC 3626 hysteresis: dPDR +1.61 p=2.7e-18; dFalse -4.85 pp p=5.2e-28; HELLO +40.4%
+ns-3 core Proposed (adaptive T) vs OLSR-SLD: dPDR -0.81 p=9.5e-12; dFalse -0.17 pp p=1.1e-27; HELLO -21.2%
+ns-3 core Proposed (adaptive T) vs Fixed HELLO 1 s: dPDR -1.21 p=7e-24; dFalse +0.48 pp p=5.2e-28; HELLO -22.7%
+--- ns-3 speed
+                                           pdr  hello_Bps_per_node  false_down_%  outage_%
+method                                                                                    
+Fixed HELLO 1 s                          0.884              97.217         2.823     6.702
+Fuzzy beacon (ABNT)                      0.933             184.464         2.067     2.858
+OLSR-SLD                                 0.895             117.180         3.252     5.886
+Proposed (adaptive T)                    0.865              78.262         3.225     9.153
+Proposed (fixed T = 1 s, early degrade)  0.888             100.376         2.520     6.787
+RFC 3626 hysteresis                      0.830              67.176         8.824    13.583
+--- ns-3 group
+                                             pdr  hello_Bps_per_node  false_down_%  outage_%
+method                                                                                      
+Fixed HELLO 1 s                            0.948             114.091         1.542     3.554
+OLSR-SLD                                   0.937              81.578         2.375     4.405
+Proposed (adaptive T)                      0.933              86.155         2.013     4.964
+Proposed (fixed T = 1 s, early degrade)    0.946             117.118         1.332     3.847
+Proposed (fixed T = 1.5 s, early degrade)  0.930              79.368         1.680     5.234
+Proposed (fixed T = 2 s, early degrade)    0.920              60.233         1.941     6.345
+Proposed (fixed T = 3 s, early degrade)    0.903              40.815         2.321     8.093
+RFC 3626 hysteresis                        0.922              94.172         5.959     6.626
+--- ns-3 load
+                                             pdr  hello_Bps_per_node  false_down_%  outage_%
+method                                                                                      
+Fixed HELLO 1 s                            0.972             101.212         1.743     0.022
+Fuzzy beacon (ABNT)                        0.986             176.610         1.332     0.001
+OLSR-SLD                                   0.969              96.930         2.491     0.112
+Proposed (adaptive T)                      0.963              76.965         2.316     0.150
+Proposed (fixed T = 1 s, early degrade)    0.972             104.589         1.527     0.048
+Proposed (fixed T = 1.5 s, early degrade)  0.959              71.173         1.963     0.175
+Proposed (fixed T = 2 s, early degrade)    0.948              54.212         2.325     0.381
+Proposed (fixed T = 3 s, early degrade)    0.927              36.857         2.859     0.964
+RFC 3626 hysteresis                        0.960              77.685         6.834     0.619
+Spearman ns-3 vs Python PDR ranking per core cell: [0.94 0.83 0.37 0.94 0.03 0.94 0.94 0.71]
+realism - stage 9 PDR (pp): {'Fixed HELLO 1 s': -0.4, 'Fuzzy beacon (ABNT)': -0.21, 'OLSR-SLD': -0.31, 'Proposed (adaptive T)': -0.51, 'Proposed (fixed T = 1 s)': -0.48, 'Proposed (fixed T = 1.5 s)': -0.54, 'Proposed (fixed T = 2 s)': -0.55} Spearman 0.964
+
+=== AFAR (stage 10 traces, held-out flights) and LOTO
+                method  breaks  already_down_pct  detected_after_onset_pct  missed_pct  delay_after_onset_s  delay_censored_s  fa_per_min  wrong_pct  hellos_per_s delay_censored_s_ci fa_per_min_ci  wrong_pct_ci
+0          Timeout k=2      61            57.377                    42.623       0.000                1.350             0.575       3.299      0.801         1.001        [0.41, 0.70]  [2.52, 4.04]  [0.64, 0.97]
+1          Timeout k=3      61            49.180                    50.820       0.000                2.029             1.031       2.040      0.365         1.001        [0.71, 1.27]  [1.46, 2.63]  [0.25, 0.48]
+2          Timeout k=5      61            36.066                    57.377       6.557                3.357             2.210       0.813      0.174         1.001        [1.53, 2.68]  [0.49, 1.16]  [0.11, 0.24]
+3  RFC 3626 hysteresis      61            73.770                    26.230       0.000                1.344             0.352       1.916      4.153         1.001        [0.21, 0.50]  [1.67, 2.15]  [3.46, 4.97]
+4      Proposed, T=1 s      61            65.574                    34.426       0.000                2.205             0.759       1.083      1.532         1.001        [0.44, 1.11]  [0.88, 1.29]  [0.96, 2.15]
+5   Proposed, adaptive      61            62.295                    29.508       8.197                3.234             1.472       0.652      2.106         0.674        [1.10, 1.94]  [0.52, 0.77]  [1.39, 2.92]
+                     breaks  already      det   cens  after     fa  wrong
+method                                                                   
+Proposed, T=1 s        96.0   68.750  100.000  0.695  2.224  0.921  0.924
+RFC 3626 hysteresis    96.0   75.000  100.000  0.341  1.366  1.502  3.187
+Timeout k=2            96.0   60.417  100.000  0.541  1.366  2.724  0.568
+Timeout k=3            96.0   52.083  100.000  0.966  2.016  1.725  0.282
+Timeout k=5            96.0   39.583   95.833  2.080  3.378  0.745  0.143
+
+=== coverage
+                         bound   terrain speed  n_relevant  kin_cov  chan_cov  clip_active  cond_feasible      kin_cov_ci     chan_cov_ci
+0   calibrated (sigma_man = 4)      flat    10       16303    1.000     0.908        0.392          0.874  [0.999, 1.000]  [0.900, 0.917]
+1   calibrated (sigma_man = 4)      flat    20       20522    0.973     0.881        0.368          0.849  [0.970, 0.975]  [0.875, 0.887]
+2   calibrated (sigma_man = 4)  mountain    10       13483    0.997     0.884        0.399          0.847  [0.997, 0.998]  [0.875, 0.892]
+3   calibrated (sigma_man = 4)  mountain    20       17009    0.943     0.841        0.370          0.795  [0.936, 0.950]  [0.829, 0.856]
+4   calibrated (sigma_man = 4)       all   all       67317    0.977     0.878        0.381          0.840  [0.975, 0.978]  [0.873, 0.881]
+5   noise only (sigma_man = 0)      flat    10        8865    0.896     0.845        0.309          0.803  [0.889, 0.906]  [0.832, 0.855]
+6   noise only (sigma_man = 0)      flat    20       13965    0.843     0.829        0.344          0.778  [0.834, 0.853]  [0.822, 0.836]
+7   noise only (sigma_man = 0)  mountain    10        7427    0.840     0.789        0.308          0.727  [0.832, 0.853]  [0.767, 0.811]
+8   noise only (sigma_man = 0)  mountain    20       11148    0.778     0.785        0.346          0.721  [0.762, 0.794]  [0.780, 0.791]
+9   noise only (sigma_man = 0)       all   all       41405    0.836     0.813        0.330          0.759  [0.831, 0.841]  [0.808, 0.818]
+10         legacy (stages 4-9)      flat    10       16647    0.999     0.913        0.406          0.879  [0.999, 0.999]  [0.906, 0.922]
+11         legacy (stages 4-9)      flat    20       21054    0.975     0.886        0.377          0.855  [0.973, 0.977]  [0.880, 0.891]
+12         legacy (stages 4-9)  mountain    10       13708    0.996     0.890        0.413          0.853  [0.996, 0.997]  [0.882, 0.899]
+13         legacy (stages 4-9)  mountain    20       17488    0.947     0.845        0.379          0.798  [0.940, 0.954]  [0.834, 0.860]
+14         legacy (stages 4-9)       all   all       68897    0.978     0.883        0.392          0.845  [0.976, 0.979]  [0.879, 0.886]

@@ -1,0 +1,235 @@
+method,flight,outcome,delay,censored
+Timeout k=2,301-2,detected,1.6069560050964355,1.6069560050964355
+Timeout k=2,301-2,already_down,0.0,0.0
+Timeout k=2,301-2,already_down,0.0,0.0
+Timeout k=2,301-2,already_down,0.0,0.0
+Timeout k=2,301-2,already_down,0.0,0.0
+Timeout k=2,301-2,already_down,0.0,0.0
+Timeout k=2,301-2,already_down,0.0,0.0
+Timeout k=2,301-2,already_down,0.0,0.0
+Timeout k=3,301-2,detected,2.6069560050964355,2.6069560050964355
+Timeout k=3,301-2,already_down,0.0,0.0
+Timeout k=3,301-2,already_down,0.0,0.0
+Timeout k=3,301-2,already_down,0.0,0.0
+Timeout k=3,301-2,already_down,0.0,0.0
+Timeout k=3,301-2,already_down,0.0,0.0
+Timeout k=3,301-2,already_down,0.0,0.0
+Timeout k=3,301-2,already_down,0.0,0.0
+Timeout k=5,301-2,detected,4.6069560050964355,4.6069560050964355
+Timeout k=5,301-2,already_down,0.0,0.0
+Timeout k=5,301-2,already_down,0.0,0.0
+Timeout k=5,301-2,already_down,0.0,0.0
+Timeout k=5,301-2,already_down,0.0,0.0
+Timeout k=5,301-2,already_down,0.0,0.0
+Timeout k=5,301-2,already_down,0.0,0.0
+Timeout k=5,301-2,already_down,0.0,0.0
+RFC 3626 hysteresis,301-2,detected,1.6069560050964355,1.6069560050964355
+RFC 3626 hysteresis,301-2,already_down,0.0,0.0
+RFC 3626 hysteresis,301-2,already_down,0.0,0.0
+RFC 3626 hysteresis,301-2,already_down,0.0,0.0
+RFC 3626 hysteresis,301-2,already_down,0.0,0.0
+RFC 3626 hysteresis,301-2,already_down,0.0,0.0
+RFC 3626 hysteresis,301-2,already_down,0.0,0.0
+RFC 3626 hysteresis,301-2,already_down,0.0,0.0
+"Proposed, T=1 s",301-2,detected,2.6069560050964355,2.6069560050964355
+"Proposed, T=1 s",301-2,already_down,0.0,0.0
+"Proposed, T=1 s",301-2,already_down,0.0,0.0
+"Proposed, T=1 s",301-2,already_down,0.0,0.0
+"Proposed, T=1 s",301-2,already_down,0.0,0.0
+"Proposed, T=1 s",301-2,already_down,0.0,0.0
+"Proposed, T=1 s",301-2,already_down,0.0,0.0
+"Proposed, T=1 s",301-2,already_down,0.0,0.0
+"Proposed, adaptive",301-2,missed,,6.622031927108765
+"Proposed, adaptive",301-2,detected,1.919677972793579,1.919677972793579
+"Proposed, adaptive",301-2,already_down,0.0,0.0
+"Proposed, adaptive",301-2,already_down,0.0,0.0
+"Proposed, adaptive",301-2,already_down,0.0,0.0
+"Proposed, adaptive",301-2,already_down,0.0,0.0
+"Proposed, adaptive",301-2,already_down,0.0,0.0
+"Proposed, adaptive",301-2,already_down,0.0,0.0
+Timeout k=2,301-3,detected,1.9673810005187917,1.9673810005187917
+Timeout k=2,301-3,already_down,0.0,0.0
+Timeout k=2,301-3,detected,1.1046710014343262,1.1046710014343262
+Timeout k=2,301-3,already_down,0.0,0.0
+Timeout k=2,301-3,already_down,0.0,0.0
+Timeout k=2,301-3,already_down,0.0,0.0
+Timeout k=3,301-3,detected,2.9673810005187917,2.9673810005187917
+Timeout k=3,301-3,already_down,0.0,0.0
+Timeout k=3,301-3,detected,2.104671001434326,2.104671001434326
+Timeout k=3,301-3,already_down,0.0,0.0
+Timeout k=3,301-3,detected,0.0012161731719970703,0.0012161731719970703
+Timeout k=3,301-3,already_down,0.0,0.0
+Timeout k=5,301-3,detected,4.967381000518792,4.967381000518792
+Timeout k=5,301-3,already_down,0.0,0.0
+Timeout k=5,301-3,detected,4.104671001434326,4.104671001434326
+Timeout k=5,301-3,already_down,0.0,0.0
+Timeout k=5,301-3,detected,2.001216173171997,2.001216173171997
+Timeout k=5,301-3,already_down,0.0,0.0
+RFC 3626 hysteresis,301-3,detected,1.9673810005187917,1.9673810005187917
+RFC 3626 hysteresis,301-3,already_down,0.0,0.0
+RFC 3626 hysteresis,301-3,already_down,0.0,0.0
+RFC 3626 hysteresis,301-3,already_down,0.0,0.0
+RFC 3626 hysteresis,301-3,already_down,0.0,0.0
+RFC 3626 hysteresis,301-3,already_down,0.0,0.0
+"Proposed, T=1 s",301-3,detected,2.9673810005187917,2.9673810005187917
+"Proposed, T=1 s",301-3,already_down,0.0,0.0
+"Proposed, T=1 s",301-3,already_down,0.0,0.0
+"Proposed, T=1 s",301-3,already_down,0.0,0.0
+"Proposed, T=1 s",301-3,detected,0.0012161731719970703,0.0012161731719970703
+"Proposed, T=1 s",301-3,already_down,0.0,0.0
+"Proposed, adaptive",301-3,detected,8.967381000518792,8.967381000518792
+"Proposed, adaptive",301-3,already_down,0.0,0.0
+"Proposed, adaptive",301-3,already_down,0.0,0.0
+"Proposed, adaptive",301-3,already_down,0.0,0.0
+"Proposed, adaptive",301-3,detected,2.751216173171997,2.751216173171997
+"Proposed, adaptive",301-3,already_down,0.0,0.0
+Timeout k=2,309-2,already_down,0.0,0.0
+Timeout k=2,309-2,already_down,0.0,0.0
+Timeout k=2,309-2,detected,1.633164882659912,1.633164882659912
+Timeout k=2,309-2,already_down,0.0,0.0
+Timeout k=2,309-2,detected,1.5876491069793701,1.5876491069793701
+Timeout k=2,309-2,already_down,0.0,0.0
+Timeout k=2,309-2,already_down,0.0,0.0
+Timeout k=3,309-2,already_down,0.0,0.0
+Timeout k=3,309-2,already_down,0.0,0.0
+Timeout k=3,309-2,detected,2.633164882659912,2.633164882659912
+Timeout k=3,309-2,already_down,0.0,0.0
+Timeout k=3,309-2,detected,2.58764910697937,2.58764910697937
+Timeout k=3,309-2,already_down,0.0,0.0
+Timeout k=3,309-2,already_down,0.0,0.0
+Timeout k=5,309-2,detected,1.6892490386962855,1.6892490386962855
+Timeout k=5,309-2,already_down,0.0,0.0
+Timeout k=5,309-2,detected,4.633164882659912,4.633164882659912
+Timeout k=5,309-2,already_down,0.0,0.0
+Timeout k=5,309-2,detected,4.58764910697937,4.58764910697937
+Timeout k=5,309-2,detected,1.975904941558781,1.975904941558781
+Timeout k=5,309-2,already_down,0.0,0.0
+RFC 3626 hysteresis,309-2,already_down,0.0,0.0
+RFC 3626 hysteresis,309-2,already_down,0.0,0.0
+RFC 3626 hysteresis,309-2,detected,1.633164882659912,1.633164882659912
+RFC 3626 hysteresis,309-2,already_down,0.0,0.0
+RFC 3626 hysteresis,309-2,detected,1.5876491069793701,1.5876491069793701
+RFC 3626 hysteresis,309-2,already_down,0.0,0.0
+RFC 3626 hysteresis,309-2,already_down,0.0,0.0
+"Proposed, T=1 s",309-2,already_down,0.0,0.0
+"Proposed, T=1 s",309-2,already_down,0.0,0.0
+"Proposed, T=1 s",309-2,detected,2.633164882659912,2.633164882659912
+"Proposed, T=1 s",309-2,already_down,0.0,0.0
+"Proposed, T=1 s",309-2,detected,2.58764910697937,2.58764910697937
+"Proposed, T=1 s",309-2,already_down,0.0,0.0
+"Proposed, T=1 s",309-2,already_down,0.0,0.0
+"Proposed, adaptive",309-2,detected,3.6892490386962855,3.6892490386962855
+"Proposed, adaptive",309-2,already_down,0.0,0.0
+"Proposed, adaptive",309-2,detected,2.133164882659912,2.133164882659912
+"Proposed, adaptive",309-2,already_down,0.0,0.0
+"Proposed, adaptive",309-2,already_down,0.0,0.0
+"Proposed, adaptive",309-2,detected,0.41015240475911696,0.41015240475911696
+"Proposed, adaptive",309-2,already_down,0.0,0.0
+Timeout k=2,309-3,detected,1.9675319194793701,1.9675319194793701
+Timeout k=2,309-3,already_down,0.0,0.0
+Timeout k=2,309-3,already_down,0.0,0.0
+Timeout k=2,309-3,detected,1.2564890384674072,1.2564890384674072
+Timeout k=2,309-3,detected,0.7861590385437012,0.7861590385437012
+Timeout k=3,309-3,detected,2.96753191947937,2.96753191947937
+Timeout k=3,309-3,detected,0.45169806480407715,0.45169806480407715
+Timeout k=3,309-3,already_down,0.0,0.0
+Timeout k=3,309-3,detected,2.2564890384674072,2.2564890384674072
+Timeout k=3,309-3,detected,1.7861590385437012,1.7861590385437012
+Timeout k=5,309-3,detected,4.96753191947937,4.96753191947937
+Timeout k=5,309-3,detected,2.451698064804077,2.451698064804077
+Timeout k=5,309-3,already_down,0.0,0.0
+Timeout k=5,309-3,detected,4.256489038467407,4.256489038467407
+Timeout k=5,309-3,detected,3.786159038543701,3.786159038543701
+RFC 3626 hysteresis,309-3,detected,1.9675319194793701,1.9675319194793701
+RFC 3626 hysteresis,309-3,already_down,0.0,0.0
+RFC 3626 hysteresis,309-3,already_down,0.0,0.0
+RFC 3626 hysteresis,309-3,detected,1.2564890384674072,1.2564890384674072
+RFC 3626 hysteresis,309-3,detected,0.7861590385437012,0.7861590385437012
+"Proposed, T=1 s",309-3,detected,2.96753191947937,2.96753191947937
+"Proposed, T=1 s",309-3,detected,0.45169806480407715,0.45169806480407715
+"Proposed, T=1 s",309-3,already_down,0.0,0.0
+"Proposed, T=1 s",309-3,detected,2.2564890384674072,2.2564890384674072
+"Proposed, T=1 s",309-3,detected,1.7861590385437012,1.7861590385437012
+"Proposed, adaptive",309-3,detected,8.96753191947937,8.96753191947937
+"Proposed, adaptive",309-3,already_down,0.0,0.0
+"Proposed, adaptive",309-3,already_down,0.0,0.0
+"Proposed, adaptive",309-3,detected,2.5646501824296593,2.5646501824296593
+"Proposed, adaptive",309-3,already_down,0.0,0.0
+Timeout k=2,328-2,already_down,0.0,0.0
+Timeout k=2,328-2,already_down,0.0,0.0
+Timeout k=2,328-2,already_down,0.0,0.0
+Timeout k=2,328-2,detected,1.4591989517211914,1.4591989517211914
+Timeout k=2,328-2,detected,1.212712049484253,1.212712049484253
+Timeout k=3,328-2,already_down,0.0,0.0
+Timeout k=3,328-2,already_down,0.0,0.0
+Timeout k=3,328-2,already_down,0.0,0.0
+Timeout k=3,328-2,detected,2.4591989517211914,2.4591989517211914
+Timeout k=3,328-2,detected,2.212712049484253,2.212712049484253
+Timeout k=5,328-2,detected,1.2630889415740967,1.2630889415740967
+Timeout k=5,328-2,already_down,0.0,0.0
+Timeout k=5,328-2,detected,1.809601068496704,1.809601068496704
+Timeout k=5,328-2,detected,4.459198951721191,4.459198951721191
+Timeout k=5,328-2,detected,4.212712049484253,4.212712049484253
+RFC 3626 hysteresis,328-2,already_down,0.0,0.0
+RFC 3626 hysteresis,328-2,already_down,0.0,0.0
+RFC 3626 hysteresis,328-2,already_down,0.0,0.0
+RFC 3626 hysteresis,328-2,detected,1.4591989517211914,1.4591989517211914
+RFC 3626 hysteresis,328-2,detected,1.212712049484253,1.212712049484253
+"Proposed, T=1 s",328-2,already_down,0.0,0.0
+"Proposed, T=1 s",328-2,already_down,0.0,0.0
+"Proposed, T=1 s",328-2,already_down,0.0,0.0
+"Proposed, T=1 s",328-2,detected,3.4591989517211914,3.4591989517211914
+"Proposed, T=1 s",328-2,detected,3.212712049484253,3.212712049484253
+"Proposed, adaptive",328-2,detected,1.2630889415740967,1.2630889415740967
+"Proposed, adaptive",328-2,already_down,0.0,0.0
+"Proposed, adaptive",328-2,already_down,0.0,0.0
+"Proposed, adaptive",328-2,detected,8.619562737623653,8.619562737623653
+"Proposed, adaptive",328-2,missed,,7.671550035476685
+Timeout k=2,328-3,already_down,0.0,0.0
+Timeout k=2,328-3,detected,0.014124155044555664,0.014124155044555664
+Timeout k=2,328-3,already_down,0.0,0.0
+Timeout k=2,328-3,already_down,0.0,0.0
+Timeout k=2,328-3,detected,1.340872049331665,1.340872049331665
+Timeout k=2,328-3,detected,1.1290631294250488,1.1290631294250488
+Timeout k=2,328-3,detected,1.5783050060272217,1.5783050060272217
+Timeout k=2,328-3,detected,0.7289559841156006,0.7289559841156006
+Timeout k=3,328-3,already_down,0.0,0.0
+Timeout k=3,328-3,detected,1.0141241550445557,1.0141241550445557
+Timeout k=3,328-3,already_down,0.0,0.0
+Timeout k=3,328-3,already_down,0.0,0.0
+Timeout k=3,328-3,detected,2.340872049331665,2.340872049331665
+Timeout k=3,328-3,detected,2.129063129425049,2.129063129425049
+Timeout k=3,328-3,detected,2.5783050060272217,2.5783050060272217
+Timeout k=3,328-3,detected,1.7289559841156006,1.7289559841156006
+Timeout k=5,328-3,already_down,0.0,0.0
+Timeout k=5,328-3,detected,3.0141241550445557,3.0141241550445557
+Timeout k=5,328-3,already_down,0.0,0.0
+Timeout k=5,328-3,already_down,0.0,0.0
+Timeout k=5,328-3,detected,4.340872049331665,4.340872049331665
+Timeout k=5,328-3,detected,4.129063129425049,4.129063129425049
+Timeout k=5,328-3,detected,4.578305006027222,4.578305006027222
+Timeout k=5,328-3,detected,3.7289559841156006,3.7289559841156006
+RFC 3626 hysteresis,328-3,already_down,0.0,0.0
+RFC 3626 hysteresis,328-3,detected,0.014124155044555664,0.014124155044555664
+RFC 3626 hysteresis,328-3,already_down,0.0,0.0
+RFC 3626 hysteresis,328-3,already_down,0.0,0.0
+RFC 3626 hysteresis,328-3,already_down,0.0,0.0
+RFC 3626 hysteresis,328-3,already_down,0.0,0.0
+RFC 3626 hysteresis,328-3,already_down,0.0,0.0
+RFC 3626 hysteresis,328-3,detected,0.7289559841156006,0.7289559841156006
+"Proposed, T=1 s",328-3,already_down,0.0,0.0
+"Proposed, T=1 s",328-3,detected,1.0141241550445557,1.0141241550445557
+"Proposed, T=1 s",328-3,already_down,0.0,0.0
+"Proposed, T=1 s",328-3,already_down,0.0,0.0
+"Proposed, T=1 s",328-3,already_down,0.0,0.0
+"Proposed, T=1 s",328-3,already_down,0.0,0.0
+"Proposed, T=1 s",328-3,already_down,0.0,0.0
+"Proposed, T=1 s",328-3,detected,2.7289559841156006,2.7289559841156006
+"Proposed, adaptive",328-3,detected,3.0654640197753906,3.0654640197753906
+"Proposed, adaptive",328-3,detected,2.5141241550445557,2.5141241550445557
+"Proposed, adaptive",328-3,already_down,0.0,0.0
+"Proposed, adaptive",328-3,already_down,0.0,0.0
+"Proposed, adaptive",328-3,already_down,0.0,0.0
+"Proposed, adaptive",328-3,already_down,0.0,0.0
+"Proposed, adaptive",328-3,already_down,0.0,0.0
+"Proposed, adaptive",328-3,missed,,6.818392038345337

@@ -1,9 +1,28 @@
 {
-  "title": "uav-linkstate-hello: four-state link estimation and confidence-bounded adaptive HELLO interval for UAV swarms (code, ns-3 program and results)",
+  "title": "uav-linkstate-hello: four-state link estimation and lifetime-bounded HELLO interval for UAV swarms (code, ns-3 program and results)",
   "upload_type": "software",
-  "description": "Python FANET simulator, ns-3.49 validation program, analysis scripts and all simulation outputs (Python stage 8: 4400 runs; ns-3: 420 runs) for the paper 'Hysteretic Four-State Link Estimation with a Confidence-Bounded Adaptive HELLO Interval for Link-State Routing in UAV Swarms'. Every number in the paper is reproduced by paper/stats.py, paper/afar_stats.py and paper/let_coverage.py.",
-  "creators": [{"name": "Abdirayimov, Renat", "affiliation": "Department of Infocommunication, Tashkent University of Information Technologies named after Muhammad al-Khwarizmi"}],
-  "keywords": ["UAV swarm", "FANET", "link-state routing", "HELLO interval", "link quality estimation", "ns-3"],
+  "description": "Python FANET simulator, ns-3.49 program, analysis scripts and all simulation outputs for the paper 'Hysteretic Four-State Link Estimation with a Lifetime-Bounded HELLO Interval for Link-State Routing in UAV Swarms'. Version 2.0.0 (revision): 11,140 Python runs (stage 10), 4,640 ns-3 runs (stage 11), AFAR re-evaluation with break-onset accounting and leave-one-team-out cross-validation, calibrated lifetime bound with coverage. Every number of the revised paper is reproduced by paper/stats_rev.py; figures by paper/figures/make_figures_rev.py.",
+  "creators": [
+    {
+      "name": "Abdirayimov, Renat",
+      "affiliation": "Department of Infocommunication, Tashkent University of Information Technologies named after Muhammad al-Khwarizmi"
+    }
+  ],
+  "keywords": [
+    "UAV swarm",
+    "FANET",
+    "link-state routing",
+    "HELLO interval",
+    "link quality estimation",
+    "ns-3"
+  ],
   "license": "MIT",
-  "related_identifiers": [{"identifier": "10.5061/dryad.18931zd4g", "relation": "isDerivedFrom", "scheme": "doi"}]
+  "related_identifiers": [
+    {
+      "identifier": "10.5061/dryad.18931zd4g",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+    }
+  ],
+  "version": "2.0.0"
 }

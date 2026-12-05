@@ -3,8 +3,8 @@
 Research code for a journal paper and the PhD dissertation of **Renat Abdirayimov**
 (specialty 05.04.01, Tashkent University of Information Technologies named after Muhammad al-Khwarizmi).
 
-> **Status:** work in progress — data preparation and channel calibration stage.
-> The repository is private until the paper is accepted.
+> **Status:** v2.0.0 — revised manuscript (after peer review). Code, data and all results are public
+> (MIT; data CC BY 4.0) and archived on Zenodo.
 
 ---
 
@@ -118,3 +118,19 @@ Python PER curve (5 dB).
 1. Windows: `.\venv\Scripts\python.exe scripts\export_terrain_grid.py` (terrain grids for ns-3)
 2. WSL: `python3 ns3/run_validation.py --ns3 ~/ns-3-dev` (3 scenarios x 7 methods x 20 seeds)
 3. `python ns3/analyze_validation.py` (comparison with `results/stage8_runs.csv`)
+
+
+## Revision experiments (stages 10 and 11, release v2.0.0)
+
+| What | Command | Output |
+|---|---|---|
+| AFAR re-evaluation (break outcomes, censored delay, RFC 3626, k = 2) | `python experiments/stage10_traces.py 3 6` | `results/stage10_traces*.csv` |
+| AFAR leave-one-team-out cross-validation | `python experiments/stage10_loto.py` | `results/stage10_loto.csv` |
+| Python simulations (calibration, tuning, main grid, sweep, stress, ablations, air-to-air, group mobility, baseline curves, sensitivity, time step, coverage) | `python experiments/stage10.py` (`--quick` for a smoke test) | `results/stage10_runs.csv`, `stage10_tune_runs.csv`, `stage10_params.json`, `stage10_coverage*.csv` |
+| GNSS sensitivity of the lifetime bound | `python experiments/stage10_gnss_sensitivity.py` | `results/stage10_gnss_sensitivity.csv` |
+| ns-3 campaign (realistic PHY, RFC 3626, early-degrade curves, oracle misses, group mobility, high speed, load) | `python ns3/run_stage11.py --ns3 ~/ns-3-dev` (inside WSL/Linux) | `results/ns3_stage11_runs.csv` |
+| Every number of the revised paper | `python paper/stats_rev.py` | `results/paper_numbers_rev.txt` |
+| Figures of the revised paper | `python paper/figures/make_figures_rev.py` | `paper/figures/*.pdf` |
+
+The stage 10 runs took 431.7 min and the stage 11 runs 194.5 min on a desktop PC with 7 workers
+(Ubuntu 24.04 under WSL2, Python 3.12, ns-3.49). Logs: `results/stage10.log`, `results/stage11.log`.
