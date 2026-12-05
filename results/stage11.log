@@ -1,0 +1,207 @@
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object scratch/CMakeFiles/scratch_uav-hello_uav-hello.dir/uav-hello/uav-hello.cc.o
+[2/2] Linking CXX executable /home/renat11123009/ns-3-dev/build/scratch/uav-hello/ns3.49-uav-hello-optimized
+Finished executing the following commands:
+/usr/bin/cmake --build /home/renat11123009/ns-3-dev/cmake-cache -j 7 --target scratch_uav-hello_uav-hello
+
+### part: realism  (420 runs, 7 workers)
+    25/420  0.7 min elapsed, ~11 min left
+    50/420  1.7 min elapsed, ~13 min left
+    75/420  2.5 min elapsed, ~12 min left
+    100/420  3.6 min elapsed, ~11 min left
+    125/420  4.5 min elapsed, ~11 min left
+    150/420  5.2 min elapsed, ~9 min left
+    175/420  5.7 min elapsed, ~8 min left
+    200/420  6.3 min elapsed, ~7 min left
+    225/420  6.7 min elapsed, ~6 min left
+    250/420  7.2 min elapsed, ~5 min left
+    275/420  7.6 min elapsed, ~4 min left
+    300/420  8.0 min elapsed, ~3 min left
+    325/420  8.5 min elapsed, ~2 min left
+    350/420  9.1 min elapsed, ~2 min left
+    375/420  9.6 min elapsed, ~1 min left
+    400/420  10.1 min elapsed, ~1 min left
+    420/420  10.5 min elapsed, ~0 min left
+
+### part: core  (2080 runs, 7 workers)
+    25/2080  0.4 min elapsed, ~37 min left
+    50/2080  1.3 min elapsed, ~55 min left
+    75/2080  2.3 min elapsed, ~61 min left
+    100/2080  3.0 min elapsed, ~60 min left
+    125/2080  3.8 min elapsed, ~60 min left
+    150/2080  4.7 min elapsed, ~61 min left
+    175/2080  5.6 min elapsed, ~61 min left
+    200/2080  6.5 min elapsed, ~61 min left
+    225/2080  7.3 min elapsed, ~60 min left
+    250/2080  8.2 min elapsed, ~60 min left
+    275/2080  8.5 min elapsed, ~56 min left
+    300/2080  9.4 min elapsed, ~56 min left
+    325/2080  10.4 min elapsed, ~56 min left
+    350/2080  11.3 min elapsed, ~56 min left
+    375/2080  12.2 min elapsed, ~56 min left
+    400/2080  13.2 min elapsed, ~55 min left
+    425/2080  14.0 min elapsed, ~55 min left
+    450/2080  14.9 min elapsed, ~54 min left
+    475/2080  15.8 min elapsed, ~53 min left
+    500/2080  16.7 min elapsed, ~53 min left
+    525/2080  17.2 min elapsed, ~51 min left
+    550/2080  18.1 min elapsed, ~50 min left
+    575/2080  19.0 min elapsed, ~50 min left
+    600/2080  19.7 min elapsed, ~49 min left
+    625/2080  20.6 min elapsed, ~48 min left
+    650/2080  21.4 min elapsed, ~47 min left
+    675/2080  22.2 min elapsed, ~46 min left
+    700/2080  23.2 min elapsed, ~46 min left
+    725/2080  24.0 min elapsed, ~45 min left
+    750/2080  24.7 min elapsed, ~44 min left
+    775/2080  25.5 min elapsed, ~43 min left
+    800/2080  26.0 min elapsed, ~42 min left
+    825/2080  26.9 min elapsed, ~41 min left
+    850/2080  27.9 min elapsed, ~40 min left
+    875/2080  28.8 min elapsed, ~40 min left
+    900/2080  29.7 min elapsed, ~39 min left
+    925/2080  30.5 min elapsed, ~38 min left
+    950/2080  31.3 min elapsed, ~37 min left
+    975/2080  32.2 min elapsed, ~36 min left
+    1000/2080  33.1 min elapsed, ~36 min left
+    1025/2080  33.9 min elapsed, ~35 min left
+    1050/2080  34.3 min elapsed, ~34 min left
+    1075/2080  34.8 min elapsed, ~33 min left
+    1100/2080  35.2 min elapsed, ~31 min left
+    1125/2080  35.6 min elapsed, ~30 min left
+    1150/2080  36.1 min elapsed, ~29 min left
+    1175/2080  36.5 min elapsed, ~28 min left
+    1200/2080  37.0 min elapsed, ~27 min left
+    1225/2080  37.4 min elapsed, ~26 min left
+    1250/2080  37.9 min elapsed, ~25 min left
+    1275/2080  38.3 min elapsed, ~24 min left
+    1300/2080  38.7 min elapsed, ~23 min left
+    1325/2080  39.0 min elapsed, ~22 min left
+    1350/2080  39.5 min elapsed, ~21 min left
+    1375/2080  40.0 min elapsed, ~20 min left
+    1400/2080  40.3 min elapsed, ~20 min left
+    1425/2080  40.9 min elapsed, ~19 min left
+    1450/2080  41.3 min elapsed, ~18 min left
+    1475/2080  41.8 min elapsed, ~17 min left
+    1500/2080  42.3 min elapsed, ~16 min left
+    1525/2080  42.8 min elapsed, ~16 min left
+    1550/2080  43.3 min elapsed, ~15 min left
+    1575/2080  43.5 min elapsed, ~14 min left
+    1600/2080  44.0 min elapsed, ~13 min left
+    1625/2080  44.5 min elapsed, ~12 min left
+    1650/2080  44.9 min elapsed, ~12 min left
+    1675/2080  45.4 min elapsed, ~11 min left
+    1700/2080  45.9 min elapsed, ~10 min left
+    1725/2080  46.3 min elapsed, ~10 min left
+    1750/2080  46.7 min elapsed, ~9 min left
+    1775/2080  47.2 min elapsed, ~8 min left
+    1800/2080  47.7 min elapsed, ~7 min left
+    1825/2080  47.9 min elapsed, ~7 min left
+    1850/2080  48.4 min elapsed, ~6 min left
+    1875/2080  48.9 min elapsed, ~5 min left
+    1900/2080  49.4 min elapsed, ~5 min left
+    1925/2080  49.9 min elapsed, ~4 min left
+    1950/2080  50.4 min elapsed, ~3 min left
+    1975/2080  50.9 min elapsed, ~3 min left
+    2000/2080  51.4 min elapsed, ~2 min left
+    2025/2080  51.9 min elapsed, ~1 min left
+    2050/2080  52.4 min elapsed, ~1 min left
+    2075/2080  52.8 min elapsed, ~0 min left
+    2080/2080  52.9 min elapsed, ~0 min left
+
+### part: oracle  (300 runs, 7 workers)
+    25/300  0.8 min elapsed, ~9 min left
+    50/300  1.7 min elapsed, ~8 min left
+    75/300  2.5 min elapsed, ~7 min left
+    100/300  3.1 min elapsed, ~6 min left
+    125/300  3.6 min elapsed, ~5 min left
+    150/300  4.0 min elapsed, ~4 min left
+    175/300  4.5 min elapsed, ~3 min left
+    200/300  4.8 min elapsed, ~2 min left
+    225/300  5.3 min elapsed, ~2 min left
+    250/300  5.7 min elapsed, ~1 min left
+    275/300  6.2 min elapsed, ~1 min left
+    300/300  6.6 min elapsed, ~0 min left
+
+### part: group  (640 runs, 7 workers)
+    25/640  0.4 min elapsed, ~10 min left
+    50/640  0.8 min elapsed, ~10 min left
+    75/640  1.3 min elapsed, ~10 min left
+    100/640  1.8 min elapsed, ~10 min left
+    125/640  2.3 min elapsed, ~9 min left
+    150/640  2.8 min elapsed, ~9 min left
+    175/640  3.2 min elapsed, ~8 min left
+    200/640  3.7 min elapsed, ~8 min left
+    225/640  4.3 min elapsed, ~8 min left
+    250/640  4.8 min elapsed, ~7 min left
+    275/640  5.3 min elapsed, ~7 min left
+    300/640  5.9 min elapsed, ~7 min left
+    325/640  6.2 min elapsed, ~6 min left
+    350/640  6.7 min elapsed, ~6 min left
+    375/640  7.3 min elapsed, ~5 min left
+    400/640  7.8 min elapsed, ~5 min left
+    425/640  8.3 min elapsed, ~4 min left
+    450/640  8.8 min elapsed, ~4 min left
+    475/640  9.4 min elapsed, ~3 min left
+    500/640  9.8 min elapsed, ~3 min left
+    525/640  10.4 min elapsed, ~2 min left
+    550/640  11.0 min elapsed, ~2 min left
+    575/640  11.5 min elapsed, ~1 min left
+    600/640  12.2 min elapsed, ~1 min left
+    625/640  12.8 min elapsed, ~0 min left
+    640/640  13.1 min elapsed, ~0 min left
+
+### part: speed  (480 runs, 7 workers)
+    25/480  0.5 min elapsed, ~9 min left
+    50/480  1.0 min elapsed, ~9 min left
+    75/480  1.6 min elapsed, ~9 min left
+    100/480  2.2 min elapsed, ~8 min left
+    125/480  2.6 min elapsed, ~7 min left
+    150/480  3.2 min elapsed, ~7 min left
+    175/480  3.7 min elapsed, ~7 min left
+    200/480  4.3 min elapsed, ~6 min left
+    225/480  5.0 min elapsed, ~6 min left
+    250/480  5.4 min elapsed, ~5 min left
+    275/480  5.9 min elapsed, ~4 min left
+    300/480  6.5 min elapsed, ~4 min left
+    325/480  7.1 min elapsed, ~3 min left
+    350/480  7.6 min elapsed, ~3 min left
+    375/480  8.1 min elapsed, ~2 min left
+    400/480  8.7 min elapsed, ~2 min left
+    425/480  9.3 min elapsed, ~1 min left
+    450/480  9.9 min elapsed, ~1 min left
+    475/480  10.5 min elapsed, ~0 min left
+    480/480  10.5 min elapsed, ~0 min left
+
+### part: load  (720 runs, 7 workers)
+    25/720  4.4 min elapsed, ~122 min left
+    50/720  9.5 min elapsed, ~127 min left
+    75/720  14.9 min elapsed, ~128 min left
+    100/720  19.9 min elapsed, ~124 min left
+    125/720  25.1 min elapsed, ~120 min left
+    150/720  30.9 min elapsed, ~118 min left
+    175/720  35.5 min elapsed, ~110 min left
+    200/720  40.0 min elapsed, ~104 min left
+    225/720  46.4 min elapsed, ~102 min left
+    250/720  52.8 min elapsed, ~99 min left
+    275/720  59.5 min elapsed, ~96 min left
+    300/720  64.8 min elapsed, ~91 min left
+    325/720  71.2 min elapsed, ~87 min left
+    350/720  77.2 min elapsed, ~82 min left
+    375/720  79.3 min elapsed, ~73 min left
+    400/720  80.9 min elapsed, ~65 min left
+    425/720  82.4 min elapsed, ~57 min left
+    450/720  83.9 min elapsed, ~50 min left
+    475/720  85.3 min elapsed, ~44 min left
+    500/720  86.9 min elapsed, ~38 min left
+    525/720  88.4 min elapsed, ~33 min left
+    550/720  89.4 min elapsed, ~28 min left
+    575/720  91.1 min elapsed, ~23 min left
+    600/720  93.0 min elapsed, ~19 min left
+    625/720  94.6 min elapsed, ~14 min left
+    650/720  96.4 min elapsed, ~10 min left
+    675/720  97.8 min elapsed, ~7 min left
+    700/720  99.7 min elapsed, ~3 min left
+    720/720  100.9 min elapsed, ~0 min left
+4640 runs -> /home/renat11123009/uavrev/results/ns3_stage11_runs.csv
+Finished in 194.5 min. Send results/ns3_stage11_runs.csv
