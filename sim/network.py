@@ -58,6 +58,7 @@ class Simulator:
         self.r_eff = 10 ** ((self.ch.ptx - self.ch.noise - self.ch.snr50 - self.ch.pl0) / (10 * self.ch.n))
         self.est = {}                                  # (rx, tx) -> estimator
         self.rx_hist = {}                              # (rx, tx) -> last 8 HELLO outcomes (ETX)
+        self.rx_long = {}                              # (rx, tx) -> last 64 outcomes (DAT metric)
         self.next_hello = self.rng.uniform(0, 1.0, self.N)
         self.sources = self.rng.choice(n, size=min(cfg.n_sources, n), replace=False)
         self.next_pkt = self.rng.uniform(0, 1.0 / cfg.status_rate, len(self.sources))
@@ -105,9 +106,16 @@ class Simulator:
         return bool(self.method.get("proactive")) and e.state == RECOVERING
 
     def etx_weight(self, rx, tx):
-        h = self.rx_hist.get((rx, tx))
-        pdr = np.mean(h) if h else 0.0
-        w = 1.0 / max(pdr, 0.05) ** 2                    # ETX with symmetric-link assumption
+        if self.method.get("metric") == "dat":
+            # RFC 7779 DAT (single data rate): directional cost 1 / p, with p the HELLO
+            # delivery ratio over the last DAT_MEMORY_LENGTH = 64 expected HELLOs
+            h = self.rx_long.get((rx, tx))
+            pdr = np.mean(h) if h else 0.0
+            w = 1.0 / max(pdr, 0.05)
+        else:
+            h = self.rx_hist.get((rx, tx))
+            pdr = np.mean(h) if h else 0.0
+            w = 1.0 / max(pdr, 0.05) ** 2                # ETX with symmetric-link assumption
         st = self.est[(rx, tx)].state
         if self.method.get("proactive"):
             if st == DEGRADING:
@@ -144,6 +152,7 @@ class Simulator:
                     continue
                 self.est[key] = self.method["factory"](self.ch.snr50, self.r_eff)
                 self.rx_hist[key] = []
+                self.rx_long[key] = []
             rel = pos[i] - pos[j]
             dv = vel[i] - vel[j]
             dist = d[i, j] + self.mrng.normal(0, cfg.gps_sigma * np.sqrt(2))
@@ -163,6 +172,11 @@ class Simulator:
             h.append(1.0 if ok[j] else 0.0)
             if len(h) > 8:
                 h.pop(0)
+            if meth.get("metric") == "dat":
+                hl = self.rx_long[key]
+                hl.append(1.0 if ok[j] else 0.0)
+                if len(hl) > 64:
+                    hl.pop(0)
         # HELLO interval: the node serves its route-critical links (current and backup next
         # hops, and neighbours that forward through it); other links use the median.
         #   interval_mode "own"     : from i's estimates of its incoming links (stages 4-9)

@@ -18,6 +18,8 @@ Parts (in the order they run):
   group    reference-point group mobility (formations of 5)
   speed    30 and 40 m/s
   load     8 sources at 4 and 16 status packets/s (channel load / airtime)
+  fair     stage 12: timeout + soft penalties, Kalman three-stage and NHDP + DAT metric in
+           the core scenarios (tuned settings from results/stage12_params.json)
 Each finished run is one CSV in results/ns3/stage11/; all rows are merged into
 results/ns3_stage11_runs.csv at the end.
 """
@@ -35,7 +37,7 @@ from multiprocessing import Pool
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN_DIR = os.path.join(ROOT, "results", "ns3", "stage11")
 MERGED = os.path.join(ROOT, "results", "ns3_stage11_runs.csv")
-PARTS = ["realism", "core", "oracle", "group", "speed", "load"]
+PARTS = ["realism", "core", "oracle", "group", "speed", "load", "fair"]
 
 OLD = ["Fixed_1s", "OLSR_SLD", "Fuzzy", "Proposed_fixed1", "Proposed_fixed1.5",
        "Proposed_fixed2", "Proposed_adaptive"]
@@ -47,6 +49,17 @@ BASE = ["Fixed_1s", "OLSR_SLD", "Fuzzy", "RFC3626"]
 def sigma_man():
     p = os.path.join(ROOT, "results", "stage10_params.json")
     return json.load(open(p)).get("sigma_man", 4.0) if os.path.exists(p) else 4.0
+
+
+def fair_methods():
+    """Stage-12 baselines with their tuned settings (results/stage12_params.json)."""
+    p = os.path.join(ROOT, "results", "stage12_params.json")
+    prm = json.load(open(p)) if os.path.exists(p) else {}
+    ts = prm.get("Timeout + soft penalties", dict(k=2, penalty=1.5))
+    ka = prm.get("Kalman three-stage", dict(k=2, penalty=1.5))
+    da = prm.get("NHDP + DAT metric", dict(k=3))
+    return [f"TimeoutSoft_k{ts['k']}_p{ts['penalty']:g}", f"Kalman_k{ka['k']}_p{ka['penalty']:g}",
+            f"DAT_k{da['k']}"]
 
 
 def jobs_for(part, seeds):
@@ -84,6 +97,12 @@ def jobs_for(part, seeds):
             for rate in (4, 16):
                 add("flat", 20, v, BASE + CURVE_ED + ["Proposed_adaptive"],
                     nSources=8, statusRate=rate, **real)
+    elif part == "fair":
+        # stage 12: same eight core scenarios, paired with the core runs of the same seeds
+        for terr in ("flat", "mountain"):
+            for n in (20, 30):
+                for v in (10, 20):
+                    add(terr, n, v, fair_methods(), **real)
     return J
 
 

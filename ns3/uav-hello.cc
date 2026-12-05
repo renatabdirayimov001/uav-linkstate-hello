@@ -197,6 +197,112 @@ class Rfc3626Estimator : public Estimator
     double s, tFixed, q = 1.0, high = 0.8, low = 0.3;
 };
 
+// estimator/link_state.py TimeoutSoftEstimator (stage 12): timeout with the soft routing
+// signal of the proposed method (Degrading for 1 <= misses < k, Recovering until 2 HELLOs)
+class TimeoutSoftEstimator : public TimeoutEstimator
+{
+  public:
+    TimeoutSoftEstimator(int k, double tFixed)
+        : TimeoutEstimator(k, tFixed)
+    {
+    }
+
+    State Step(double, bool received, double, double, double) override
+    {
+        if (received)
+        {
+            miss = 0;
+            good++;
+            if (state == BROKEN || state == RECOVERING)
+            {
+                state = good >= 2 ? STABLE : RECOVERING;
+            }
+            else
+            {
+                state = STABLE;
+            }
+        }
+        else
+        {
+            miss++;
+            good = 0;
+            if (miss >= k)
+            {
+                state = BROKEN;
+            }
+            else if (state == STABLE)
+            {
+                state = DEGRADING;
+            }
+        }
+        return state;
+    }
+
+    int good = 0;
+};
+
+// estimator/link_state.py KalmanThreeStageEstimator (stage 12, Zhang et al. style)
+class KalmanThreeStageEstimator : public TimeoutEstimator
+{
+  public:
+    KalmanThreeStageEstimator(double th, int k, double tFixed)
+        : TimeoutEstimator(k, tFixed),
+          th(th)
+    {
+    }
+
+    State Step(double t, bool received, double rss, double, double) override
+    {
+        if (init)
+        {
+            double dt = std::max(t - tLast, 1e-3);
+            x0 += x1 * dt;
+            double p00 = P00 + dt * (P01 + P10) + dt * dt * P11 + qL * dt;
+            double p01 = P01 + dt * P11, p10 = P10 + dt * P11, p11 = P11 + qS * dt;
+            P00 = p00, P01 = p01, P10 = p10, P11 = p11;
+            tLast = t;
+        }
+        if (received)
+        {
+            miss = 0;
+            if (!init)
+            {
+                init = true, x0 = rss, x1 = 0, P00 = r, P01 = P10 = 0, P11 = 1, tLast = t;
+            }
+            else
+            {
+                double S = P00 + r, k0 = P00 / S, k1 = P10 / S, inn = rss - x0;
+                x0 += k0 * inn, x1 += k1 * inn;
+                double p00 = P00 - k0 * P00, p01 = P01 - k0 * P01;
+                double p10 = P10 - k1 * P00, p11 = P11 - k1 * P01;
+                P00 = p00, P01 = p01, P10 = p10, P11 = p11;
+            }
+            double pred = x0 + std::max(x1, -5.0) * h;
+            if (state == BROKEN)
+            {
+                state = pred < th + mOut ? DEGRADING : STABLE;
+            }
+            else if (pred < th + mIn)
+            {
+                state = DEGRADING;
+            }
+            else if (pred >= th + mOut)
+            {
+                state = STABLE;
+            }
+        }
+        else if (++miss >= k)
+        {
+            state = BROKEN;
+        }
+        return state;
+    }
+
+    double th, h = 3.0, mIn = 2.0, mOut = 4.0, qL = 0.5, qS = 0.2, r = 9.0;
+    bool init = false;
+    double x0 = 0, x1 = 0, P00 = 0, P01 = 0, P10 = 0, P11 = 0, tLast = 0;
+};
+
 // baselines/hello_schemes.py: _AdaptiveTimeout subclasses
 class AdaptiveTimeout : public TimeoutEstimator
 {
@@ -432,6 +538,7 @@ struct Method
     std::string name;
     bool proactive = false, adaptive = false;
     double degradingPenalty = 1.5, recoveringPenalty = 10.0;
+    bool dat = false; // RFC 7779 DAT metric (1/p over 64 HELLOs) instead of ETX
     std::function<Estimator*()> factory;
 };
 
@@ -479,6 +586,43 @@ MakeMethod(const std::string& key)
     {
         m.name = "RFC 3626 hysteresis";
         m.factory = []() { return new Rfc3626Estimator(0.5, 1.0); }; // tuned in stage 10
+    }
+    else if (key.rfind("TimeoutSoft_", 0) == 0 || key.rfind("Kalman_", 0) == 0 ||
+             key.rfind("DAT_", 0) == 0)
+    {
+        // stage 12: <Name>_k<k>[_p<penalty>], parameters tuned in results/stage12_params.json
+        int k = 3;
+        double pen = 1.5;
+        size_t pk = key.find("_k"), pp = key.find("_p");
+        if (pk != std::string::npos)
+        {
+            k = std::stoi(key.substr(pk + 2));
+        }
+        if (pp != std::string::npos)
+        {
+            pen = std::stod(key.substr(pp + 2));
+        }
+        double th = g.snr50;
+        if (key.rfind("TimeoutSoft_", 0) == 0)
+        {
+            m.name = "Timeout + soft penalties";
+            m.proactive = true;
+            m.degradingPenalty = pen;
+            m.factory = [k]() { return new TimeoutSoftEstimator(k, 1.0); };
+        }
+        else if (key.rfind("Kalman_", 0) == 0)
+        {
+            m.name = "Kalman three-stage";
+            m.proactive = true;
+            m.degradingPenalty = pen;
+            m.factory = [th, k]() { return new KalmanThreeStageEstimator(th, k, 1.0); };
+        }
+        else
+        {
+            m.name = "NHDP + DAT metric";
+            m.dat = true;
+            m.factory = [k]() { return new TimeoutEstimator(k, 1.0); };
+        }
     }
     else if (key.rfind("Proposed_fixed", 0) == 0)
     {
@@ -656,6 +800,7 @@ struct Link
 {
     std::unique_ptr<Estimator> est;
     std::deque<double> etx; // last 8 HELLO outcomes
+    std::deque<double> dat; // last 64 HELLO outcomes (DAT metric)
     EventId timer;
     double announcedT = 1.0, tLast = 0;
     Vector txPos, txVel; // from the last HELLO (noisy GPS)
@@ -687,11 +832,12 @@ EtxWeight(uint32_t rx, uint32_t tx)
 {
     const Link& l = gLinks.at({rx, tx});
     double pdr = 0;
-    if (!l.etx.empty())
+    const std::deque<double>& hist = gMethod.dat ? l.dat : l.etx;
+    if (!hist.empty())
     {
-        pdr = std::accumulate(l.etx.begin(), l.etx.end(), 0.0) / l.etx.size();
+        pdr = std::accumulate(hist.begin(), hist.end(), 0.0) / hist.size();
     }
-    double w = 1.0 / std::pow(std::max(pdr, 0.05), 2);
+    double w = gMethod.dat ? 1.0 / std::max(pdr, 0.05) : 1.0 / std::pow(std::max(pdr, 0.05), 2);
     if (gMethod.proactive)
     {
         if (l.est->state == DEGRADING)
@@ -898,6 +1044,14 @@ StepLink(uint32_t rx, uint32_t tx, bool received, double rss)
     if (l.etx.size() > 8)
     {
         l.etx.pop_front();
+    }
+    if (gMethod.dat)
+    {
+        l.dat.push_back(received ? 1.0 : 0.0);
+        if (l.dat.size() > 64)
+        {
+            l.dat.pop_front();
+        }
     }
 }
 

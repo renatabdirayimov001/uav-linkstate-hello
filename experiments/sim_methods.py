@@ -154,3 +154,74 @@ def stage10_methods(prm=None, base=None, rev=None):
     m["Sens: 90% bound"] = P(adaptive=True, z=1.2816)
     m["Sens: 99% bound"] = P(adaptive=True, z=2.3263)
     return m
+
+
+# ------------------------------------------------------------------ stage 12
+S12_PARAMS = "results/stage12_params.json"       # tuned settings of the stage-12 baselines
+S12_DEFAULTS = {
+    "Timeout + soft penalties": dict(k=2, penalty=1.5),
+    "RFC 3626 + soft penalties": dict(scaling=0.5, penalty=1.5),
+    "NHDP + DAT metric": dict(k=3),
+    "Kalman three-stage": dict(k=2, penalty=1.5),
+}
+# tuning grids (training seeds 100-102, same objective as all other baselines)
+S12_GRID = {
+    "Timeout + soft penalties": [dict(k=k, penalty=p) for k in (2, 3, 4) for p in (1.2, 1.5, 2.0, 3.0)],
+    "RFC 3626 + soft penalties": [dict(scaling=s, penalty=p) for s in (0.3, 0.5, 0.7) for p in (1.5, 3.0)],
+    "NHDP + DAT metric": [dict(k=k) for k in (2, 3, 4)],
+    "Kalman three-stage": [dict(k=k, penalty=p) for k in (2, 3) for p in (1.5, 3.0)],
+}
+
+
+def stage12_params():
+    prm = {k: dict(v) for k, v in S12_DEFAULTS.items()}
+    if os.path.exists(S12_PARAMS):
+        with open(S12_PARAMS) as fh:
+            prm.update(json.load(fh))
+    return prm
+
+
+def stage12_baseline(name, **kw):
+    from estimator.link_state import (KalmanThreeStageEstimator, Rfc3626SoftEstimator,
+                                      TimeoutSoftEstimator)
+    kw = dict(kw)
+    pen = kw.pop("penalty", 1.5)
+    if name == "Timeout + soft penalties":
+        k = kw["k"]
+        return dict(factory=lambda th, r: TimeoutSoftEstimator(k=k, t_fixed=1.0),
+                    proactive=True, degrading_penalty=pen, recovering_penalty=10.0)
+    if name == "RFC 3626 + soft penalties":
+        s = kw["scaling"]
+        return dict(factory=lambda th, r: Rfc3626SoftEstimator(scaling=s, t_fixed=1.0),
+                    proactive=True, degrading_penalty=pen)
+    if name == "NHDP + DAT metric":
+        k = kw["k"]
+        return dict(factory=lambda th, r: TimeoutEstimator(k=k, t_fixed=1.0), metric="dat")
+    if name == "Kalman three-stage":
+        k = kw["k"]
+        return dict(factory=lambda th, r: KalmanThreeStageEstimator(th, k=k, t_fixed=1.0),
+                    proactive=True, degrading_penalty=pen)
+    raise KeyError(name)
+
+
+def stage12_methods(prm=None):
+    """Stage 12: baselines with soft routing signals / standard metrics, oracle-k timeouts
+    and the estimator ablation with the calibrated bound."""
+    prm = prm or proposed_params()
+    s12 = stage12_params()
+    m = {name: stage12_baseline(name, **s12[name]) for name in S12_DEFAULTS}
+    m["Fixed HELLO 1 s (k = 3)"] = timeout(k=3, t=1.0)
+    m["Fixed HELLO 1 s (k = 4)"] = timeout(k=4, t=1.0)
+    P = lambda p=prm, **kw: proposed_v2(p, adaptive=False, **kw)   # noqa: E731
+    k_flat = dict(k_stable=3, k_mid=3, k_deg=3)
+    m["Abl2: full"] = P()
+    m["Abl2: no soft penalties"] = P(proactive=False)
+    m["Abl2: no LET bound"] = P(use=("pdr", "margin", "slope"))
+    m["Abl2: single break count k = 3"] = P(p=dict(prm, **k_flat))
+    m["Abl2: no SNR margin"] = P(use=("pdr", "slope", "let"))
+    m["Abl2: no hysteresis"] = P(p=dict(prm, m_exit=prm["m_enter"]))
+    m["Abl2: no fast recovery"] = P(fast_recover=False)
+    m["Abl2: no delivery-ratio input"] = P(use=("margin", "slope", "let"))
+    m["Abl2: no SNR slope"] = P(use=("pdr", "margin", "let"))
+    m["Abl2: reduced (margin + LET)"] = P(use=("margin", "let"))
+    return m

@@ -291,3 +291,92 @@ class Rfc3626HysteresisEstimator(TimeoutEstimator):
         elif self.state == BROKEN and self.q > self.high:
             self.state = STABLE
         return self.state
+
+
+# ---------------------------------------------------------------- stage 12 baselines
+class TimeoutSoftEstimator(TimeoutEstimator):
+    """Timeout neighbour sensing with the same soft routing signal as the proposed method:
+    a link with 1 <= c < k consecutive misses is Degrading (penalised, still usable), a link
+    is Broken after k misses, and a Broken link that is heard again is Recovering (last
+    resort) until a second consecutive HELLO arrives. Isolates the routing penalties from
+    the estimator."""
+
+    def __init__(self, k=3, t_fixed=1.0, m_recover=2):
+        super().__init__(k, t_fixed)
+        self.m_recover, self.good = m_recover, 0
+
+    def step(self, t, received, rss, dist, v_radial):
+        if received:
+            self.miss, self.good = 0, self.good + 1
+            if self.state in (BROKEN, RECOVERING):
+                self.state = STABLE if self.good >= self.m_recover else RECOVERING
+            else:
+                self.state = STABLE
+        else:
+            self.miss, self.good = self.miss + 1, 0
+            if self.miss >= self.k:
+                self.state = BROKEN
+            elif self.state == STABLE:
+                self.state = DEGRADING
+        return self.state
+
+
+class Rfc3626SoftEstimator(Rfc3626HysteresisEstimator):
+    """RFC 3626 hysteresis with a soft signal: a usable link whose quality is below the
+    acceptance threshold is Degrading (penalised in routing)."""
+
+    def step(self, t, received, rss, dist, v_radial):
+        self.q = (1 - self.s) * self.q + (self.s if received else 0.0)
+        if self.state in (STABLE, DEGRADING):
+            if self.q < self.low:
+                self.state = BROKEN
+            else:
+                self.state = STABLE if self.q >= self.high else DEGRADING
+        elif self.q > self.high:
+            self.state = STABLE
+        return self.state
+
+
+class KalmanThreeStageEstimator(TimeoutEstimator):
+    """Three-stage hysteresis on a Kalman-filtered SNR trend with a look-ahead penalty, in
+    the style of Zhang et al. (BATMAN-adv, 2026), re-implemented: constant-velocity Kalman
+    filter on SNR [level, slope]; the SNR predicted H s ahead decides Stable (above
+    gamma50 + m_out) or Degrading (below gamma50 + m_in, penalised); Broken after k
+    consecutive misses; fixed interval, no Recovering state, no kinematic lifetime."""
+
+    def __init__(self, rss_th, k=3, t_fixed=1.0, horizon=3.0, m_in=2.0, m_out=4.0,
+                 q_level=0.5, q_slope=0.2, r_meas=9.0):
+        super().__init__(k, t_fixed)
+        self.th, self.h, self.m_in, self.m_out = rss_th, horizon, m_in, m_out
+        self.qd = np.diag([q_level, q_slope])
+        self.r = r_meas
+        self.x, self.P, self.t_last = None, None, None
+
+    def step(self, t, received, rss, dist, v_radial):
+        if self.x is not None:
+            dt = max(t - self.t_last, 1e-3)
+            F = np.array([[1.0, dt], [0.0, 1.0]])
+            self.x = F @ self.x
+            self.P = F @ self.P @ F.T + self.qd * dt
+            self.t_last = t
+        if received:
+            self.miss = 0
+            if self.x is None:
+                self.x, self.P, self.t_last = np.array([rss, 0.0]), np.diag([self.r, 1.0]), t
+            else:
+                S = self.P[0, 0] + self.r
+                K = self.P[:, 0] / S
+                self.x = self.x + K * (rss - self.x[0])
+                self.P = self.P - np.outer(K, self.P[0, :])
+            pred = self.x[0] + max(self.x[1], -5.0) * self.h
+            if self.state == BROKEN:
+                self.state = DEGRADING if pred < self.th + self.m_out else STABLE
+            elif pred < self.th + self.m_in:
+                self.state = DEGRADING
+            elif pred >= self.th + self.m_out:
+                self.state = STABLE
+        else:
+            self.miss += 1
+            if self.miss >= self.k:
+                self.state = BROKEN
+        return self.state
