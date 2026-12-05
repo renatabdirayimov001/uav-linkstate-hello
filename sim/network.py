@@ -36,6 +36,11 @@ class SimConfig:
     gps_sigma: float = 3.0
     warmup: float = 20.0
     channel: dict = field(default_factory=dict)
+    # revision (stage 10) options; defaults reproduce stages 3-9
+    vel_source: str = "doppler"              # "doppler": sigma_vr = vr_sigma; "fd": 2 sigma / 1 s
+    vr_sigma: float = 0.5                    # radial-speed error of GNSS Doppler velocity (m/s)
+    tc_header_bytes: int = 16                # TC message: header + 8 bytes per advertised link
+    req_bytes: int = 1                       # requested-interval field per neighbour entry
 
 
 class Simulator:
@@ -61,6 +66,7 @@ class Simulator:
         self.dist_gs = np.full(self.N, np.inf)
         self.critical = {}
         self.next_tc = 0.0
+        self._measuring = False
         self.m = dict(sent=0, delivered=0, delays=[], hello_bytes=0.0, hellos=0,
                       false_down=0.0, missed_down=0.0, link_time=0.0,
                       det_delays=[], outage=0.0, breaks=0, warned=0, nh_changes=0,
@@ -68,6 +74,18 @@ class Simulator:
         self.prev_nh = {}
         self.phys_down_since = {}
         self.last_ok = {s: None for s in self.sources}
+        # revision: receiver-requested intervals, node-interval and state statistics
+        self.known_req = {}                            # (sender, requester) -> (T, time)
+        self.last_T = np.full(self.N, np.nan)
+        self.m.update(tc_bytes=0.0, brk_already=0, brk_detected=0, brk_missed=0,
+                      det_after=[], det_cens=[], t_sum=0.0, t_n=0, t_at_min=0, t_at_max=0,
+                      t_changes=0, state_changes=0)
+        sig = cfg.gps_sigma
+        self.sig_vr = cfg.vr_sigma if cfg.vel_source == "doppler" else 2.0 * sig / 1.0
+        # noise-aware LET bound: distance error sqrt(2) sigma (two GNSS receivers); radial
+        # speed error = measurement error (+) manoeuvre term sigma_man (calibrated, stage 10)
+        sig_man = method.get("sigma_man", 0.0)
+        self.noise = (np.sqrt(2.0) * sig, float(np.hypot(self.sig_vr, sig_man)))
 
     # ------------------------------------------------------------------ helpers
     def positions(self):
@@ -100,11 +118,17 @@ class Simulator:
 
     # ------------------------------------------------------------------ HELLO
     def send_hello(self, i, t, snr, d, pos, vel):
-        cfg = self.cfg
+        cfg, meth = self.cfg, self.method
+        request = meth.get("interval_mode", "own") == "request"
         nb = sum(1 for (rx, tx) in self.est if rx == i and self.believed_up(rx, tx))
-        self.m["hello_bytes"] += cfg.hello_bytes + cfg.per_neighbour_bytes * nb
+        per_nb = cfg.per_neighbour_bytes + (cfg.req_bytes if request else 0)
+        self.m["hello_bytes"] += cfg.hello_bytes + per_nb * nb
         self.m["hellos"] += 1
-        inst = snr[i] + self.ch.rician_gain_db(self.N)
+        measuring = t >= cfg.warmup
+        # interval each incoming link (i <- tx) needs, from i's own estimate; carried in this
+        # HELLO as a per-neighbour request when interval_mode == "request"
+        own = {tx: e.next_interval() for (rx, tx), e in self.est.items() if rx == i}
+        inst = snr[i] + self.ch.rician_gain_db(self.N, self.ch.k_row(i))
         t_blk = None
         if self.method.get("terrain_aware") and self.terrain is not None:
             noisy = pos + self.mrng.normal(0, cfg.gps_sigma, pos.shape)
@@ -123,24 +147,55 @@ class Simulator:
             rel = pos[i] - pos[j]
             dv = vel[i] - vel[j]
             dist = d[i, j] + self.mrng.normal(0, cfg.gps_sigma * np.sqrt(2))
-            vr = float(rel @ dv) / max(d[i, j], 1.0) + self.mrng.normal(0, 0.5)
+            vr = float(rel @ dv) / max(d[i, j], 1.0) + self.mrng.normal(0, self.sig_vr)
             if t_blk is not None:
                 self.est[key].ext_lifetime = float(t_blk[j])
-            self.est[key].step(t, bool(ok[j]), float(inst[j]) if ok[j] else None, dist, vr)
+            e = self.est[key]
+            if meth.get("noise_aware") and hasattr(e, "noise"):
+                e.noise = self.noise
+            st0 = e.state
+            e.step(t, bool(ok[j]), float(inst[j]) if ok[j] else None, dist, vr)
+            if measuring and e.state != st0:
+                self.m["state_changes"] += 1
+            if request and ok[j] and j in own:
+                self.known_req[(j, i)] = (own[j], t)     # i asks j to send at least every own[j]
             h = self.rx_hist[key]
             h.append(1.0 if ok[j] else 0.0)
             if len(h) > 8:
                 h.pop(0)
         # HELLO interval: the node serves its route-critical links (current and backup next
         # hops, and neighbours that forward through it); other links use the median.
-        own = {tx: e.next_interval() for (rx, tx), e in self.est.items() if rx == i}
-        crit = [own[v] for v in self.critical.get(i, ()) if v in own]
-        if crit:
-            T = min(crit)
-        elif own:
-            T = float(np.median(list(own.values())))
+        #   interval_mode "own"     : from i's estimates of its incoming links (stages 4-9)
+        #   interval_mode "request" : from the intervals its neighbours requested for the
+        #                             links they receive from i (stale requests expire)
+        if request:
+            t_max = meth.get("t_max_req", 3.0)
+            src = {v: T_ for (snd, v), (T_, ts) in self.known_req.items()
+                   if snd == i and t - ts <= 3 * t_max}
         else:
-            T = self.method.get("t_default", 1.0)
+            src = own
+        rule = meth.get("node_rule", "critical")
+        crit = [src[v] for v in self.critical.get(i, ()) if v in src]
+        if rule == "min_all" and src:
+            T = min(src.values())
+        elif rule == "critical" and crit:
+            T = min(crit)
+        elif src:
+            T = float(np.median(list(src.values())))
+        else:
+            T = meth.get("t_default", 1.0)
+        vref = meth.get("tmax_vref")                  # speed-dependent cap on the interval
+        if vref:
+            sp = float(np.linalg.norm(vel[i]))
+            T = min(T, max(meth.get("t_min", 1.0), 3.0 * min(1.0, vref / max(sp, 1e-6))))
+        if measuring and i != self.gs and meth.get("adaptive_stats"):
+            self.m["t_sum"] += T
+            self.m["t_n"] += 1
+            self.m["t_at_min"] += int(T <= meth.get("t_min", 1.0) + 1e-6)
+            self.m["t_at_max"] += int(T >= 3.0 - 1e-6)
+            if np.isfinite(self.last_T[i]) and abs(T - self.last_T[i]) > 1e-6:
+                self.m["t_changes"] += 1
+        self.last_T[i] = T
         self.next_hello[i] = t + T * self.rng.uniform(0.9, 1.1)
 
     # ------------------------------------------------------------------ routing
@@ -152,6 +207,9 @@ class Simulator:
                 up[rx, tx] = True                       # rx can forward to tx
                 w[rx, tx] = self.etx_weight(rx, tx)
         self.view_up, self.view_w = up, w
+        if self._measuring:
+            # each node originates one TC listing its usable links (flooding not counted)
+            self.m["tc_bytes"] += self.cfg.tc_header_bytes * self.N + 8 * int(up.sum())
         # Dijkstra towards the ground station on the snapshot
         dist = np.full(self.N, np.inf)
         dist[self.gs] = 0.0
@@ -201,7 +259,7 @@ class Simulator:
             for v in self.next_hops(u, visited)[:2]:     # best next hop, then one local detour
                 for _attempt in range(self.cfg.mac_retries):
                     t_total += 0.002
-                    p = self.ch.success_prob(snr[u, v] + self.ch.rician_gain_db(1)[0])
+                    p = self.ch.success_prob(snr[u, v] + self.ch.rician_gain_db(1, self.ch.k_pair(u, v))[0])
                     if self.rng.random() < p:
                         delivered = True
                         break
@@ -226,17 +284,30 @@ class Simulator:
             if up and s < th - 3:
                 self.m["missed_down"] += dt
             key = (rx, tx)
+            # break = mean SNR more than 3 dB below gamma50; it ends when the mean SNR is back
+            # above gamma50. Outcomes: already down at onset / detected after onset / missed.
             if s < th - 3:
                 if key not in self.phys_down_since:
                     self.phys_down_since[key] = (t, False)
                     self.m["breaks"] += 1                # early warning: flagged at break onset
                     self.m["warned"] += int(e.state != STABLE)
+                    if not up:
+                        self.m["brk_already"] += 1
+                        self.m["det_cens"].append(0.0)
                 t0, done = self.phys_down_since[key]
                 if not done and not up:
                     self.m["det_delays"].append(t - t0)
                     self.phys_down_since[key] = (t0, True)
+                    if t > t0:
+                        self.m["brk_detected"] += 1
+                        self.m["det_after"].append(t - t0)
+                        self.m["det_cens"].append(t - t0)
             elif s > th:
-                self.phys_down_since.pop(key, None)
+                if key in self.phys_down_since:
+                    t0, done = self.phys_down_since.pop(key)
+                    if not done:
+                        self.m["brk_missed"] += 1
+                        self.m["det_cens"].append(t - t0)
 
     # ------------------------------------------------------------------ main loop
     def run(self):
@@ -257,6 +328,7 @@ class Simulator:
             snr, d = self.ch.mean_snr(pos)
             for i in np.where(self.next_hello <= t)[0]:
                 self.send_hello(i, t, snr, d, pos, vel)
+            self._measuring = t >= cfg.warmup
             if t >= self.next_tc:
                 self.topology_snapshot()
                 self.next_tc += cfg.tc_interval
@@ -295,4 +367,18 @@ class Simulator:
             "outage_%": 100 * m["outage"] / (T * len(self.sources)),
             "early_warning_%": 100 * m["warned"] / max(m["breaks"], 1),
             "route_change_%": 100 * m["nh_changes"] / max(m["nh_checks"], 1),
+            # revision metrics
+            "tc_Bps_per_node": m["tc_bytes"] / T / self.N,
+            "control_Bps_per_node": m["hello_bytes"] / self.cfg.duration / self.N
+                                    + m["tc_bytes"] / T / self.N,
+            "brk_already_%": 100 * m["brk_already"] / max(m["breaks"], 1),
+            "brk_detected_%": 100 * m["brk_detected"] / max(m["breaks"], 1),
+            "brk_missed_%": 100 * m["brk_missed"] / max(m["breaks"], 1),
+            "detect_after_onset_s": float(np.mean(m["det_after"])) if m["det_after"] else np.nan,
+            "detect_censored_s": float(np.mean(m["det_cens"])) if m["det_cens"] else np.nan,
+            "T_mean_s": m["t_sum"] / m["t_n"] if m["t_n"] else np.nan,
+            "T_at_min_%": 100 * m["t_at_min"] / m["t_n"] if m["t_n"] else np.nan,
+            "T_at_max_%": 100 * m["t_at_max"] / m["t_n"] if m["t_n"] else np.nan,
+            "T_changes_per_node_min": 60 * m["t_changes"] / (T * self.cfg.n_uav),
+            "state_changes_per_link_min": 60 * m["state_changes"] / max(m["link_time"], 1e-9),
         }

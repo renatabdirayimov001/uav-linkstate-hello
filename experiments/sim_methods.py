@@ -79,3 +79,78 @@ def stage8_variants(prm=None):
     for T in (1.5, 2.0, 2.5, 3.0):
         v[f"Proposed (fixed T = {T:g} s)"] = proposed(prm, adaptive=False, t_fixed=T)
     return v
+
+
+# ------------------------------------------------------------------ revision (stage 10)
+REV_PARAMS = "results/stage10_params.json"       # tuned RFC 3626 / speed-cap settings
+
+
+def revision_params():
+    if os.path.exists(REV_PARAMS):
+        with open(REV_PARAMS) as fh:
+            return json.load(fh)
+    return {"RFC 3626 hysteresis": dict(scaling=0.5, t_fixed=1.0), "tmax_vref": 20.0,
+            "sigma_man": 3.0}
+
+
+def rfc3626(scaling=0.5, t_fixed=1.0):
+    from estimator.link_state import Rfc3626HysteresisEstimator
+    return dict(factory=lambda th, r: Rfc3626HysteresisEstimator(scaling=scaling, t_fixed=t_fixed))
+
+
+def proposed_rev(prm, adaptive, interval_mode="request", noise_aware=True, t_fixed=1.0,
+                 penalty=1.5, node_rule="critical", tmax_vref=None, sigma_man=None, **est_kw):
+    """Revised proposed method: noise-aware LET bound and, for the adaptive interval,
+    receiver-requested intervals carried in the HELLOs (interval_mode = "request")."""
+    m = proposed(prm, adaptive=adaptive, penalty=penalty, t_fixed=t_fixed, **est_kw)
+    m.update(noise_aware=noise_aware, interval_mode=interval_mode if adaptive else "own",
+             node_rule=node_rule, adaptive_stats=adaptive,
+             t_min=est_kw.get("t_min", 1.0), tmax_vref=tmax_vref,
+             sigma_man=revision_params()["sigma_man"] if sigma_man is None else sigma_man)
+    return m
+
+
+def revision_methods(prm=None, base=None, rev=None):
+    """Every method used in stage 10, by name."""
+    prm = prm or proposed_params()
+    base = baseline_params() if base is None else base
+    rev = rev or revision_params()
+    m = {k: v for k, v in all_methods(prm, base).items() if not k.startswith("Proposed")}
+    m["RFC 3626 hysteresis"] = rfc3626(**rev["RFC 3626 hysteresis"])
+    P = lambda **kw: proposed_rev(prm, **kw)   # noqa: E731
+    m["Proposed (fixed T = 1 s)"] = P(adaptive=False)
+    m["Proposed (adaptive T)"] = P(adaptive=True)
+    m["Proposed (adaptive T, own interval)"] = P(adaptive=True, interval_mode="own")
+    m["Proposed (adaptive T, legacy bound)"] = P(adaptive=True, noise_aware=False)
+    m["Proposed (adaptive T, speed cap)"] = P(adaptive=True, tmax_vref=rev["tmax_vref"])
+    for T in (1.5, 2.0, 2.5, 3.0):
+        m[f"Proposed (fixed T = {T:g} s)"] = P(adaptive=False, t_fixed=T)
+    for T in (1.0, 1.5, 2.0, 2.5, 3.0):
+        m[f"Proposed (fixed T = {T:g} s, early degrade)"] = P(adaptive=False, t_fixed=T,
+                                                                early_degrade=True)
+    # PDR-overhead curves of the baselines around their tuned point
+    for name, cls in SCHEMES.items():
+        kw = dict(base.get(name, {}))
+        for sc in (0.5, 1.0, 1.5, 2.0):
+            if abs(kw.get("t_scale", 1.0) - sc) > 1e-9:
+                m[f"{name} (scale {sc:g})"] = baseline(cls, **dict(kw, t_scale=sc))
+    k_fix = base.get("Fixed HELLO 1 s", {}).get("k", 3)
+    for T in (1.5, 2.0, 2.5, 3.0):
+        m[f"Fixed HELLO {T:g} s (k = {k_fix})"] = timeout(k=k_fix, t=T)
+    # ablation of the interval rule
+    m["IAbl: no t_snr"] = P(adaptive=True, use_tsnr=False)
+    m["IAbl: min over all links"] = P(adaptive=True, node_rule="min_all")
+    m["IAbl: median over all links"] = P(adaptive=True, node_rule="median_all")
+    m["IAbl: no Recovering backoff"] = P(adaptive=True, growth=1.0)
+    m["IAbl: T_min = 0.5 s"] = P(adaptive=True, t_min=0.5)
+    m["IAbl: 8 s time window"] = P(adaptive=True, window_s=8.0)
+    # sensitivity of the design constants
+    m["Sens: penalty 1.2"] = P(adaptive=True, penalty=1.2)
+    m["Sens: penalty 3"] = P(adaptive=True, penalty=3.0)
+    m["Sens: H = 3 s"] = P(adaptive=True, horizon=3.0)
+    m["Sens: H = 8 s"] = P(adaptive=True, horizon=8.0)
+    m["Sens: tau_sw = 0.1 s"] = P(adaptive=True, tau_sw=0.1)
+    m["Sens: tau_sw = 0.6 s"] = P(adaptive=True, tau_sw=0.6)
+    m["Sens: 90% bound"] = P(adaptive=True, z=1.2816)
+    m["Sens: 99% bound"] = P(adaptive=True, z=2.3263)
+    return m

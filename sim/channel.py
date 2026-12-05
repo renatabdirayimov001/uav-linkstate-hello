@@ -43,7 +43,15 @@ def knife_edge_loss(nu):
 class Channel:
     def __init__(self, n_nodes, rng, n_exp=2.67, pl0_db=40.0, sigma_db=6.6, d_corr=50.0,
                  k_db=10.0, ptx_dbm=20.0, noise_dbm=-95.0, freq_hz=2.4e9,
-                 snr50_db=5.0, per_slope=1.5, terrain=None, n_samples=24):
+                 snr50_db=5.0, per_slope=1.5, terrain=None, n_samples=24,
+                 r_eff_target=None, k_nlos_db=None, nlos_loss_db=3.0):
+        """r_eff_target: set PL0 so that the mean-SNR range equals this distance (used when
+        the path-loss exponent is changed, to keep the same connectivity regime).
+        k_nlos_db: Rician K on links whose terrain loss exceeds nlos_loss_db (None = same K)."""
+        if r_eff_target is not None:
+            pl0_db = ptx_dbm - noise_dbm - snr50_db - 10 * n_exp * np.log10(r_eff_target)
+        self.k_nlos = None if k_nlos_db is None else 10 ** (k_nlos_db / 10)
+        self.nlos_loss = nlos_loss_db
         self.N, self.rng = n_nodes, rng
         self.n, self.pl0, self.sigma, self.d_corr = n_exp, pl0_db, sigma_db, d_corr
         self.k = 10 ** (k_db / 10)
@@ -115,10 +123,23 @@ class Channel:
         np.fill_diagonal(snr, -np.inf)
         return snr, d
 
-    def rician_gain_db(self, size):
-        """Instantaneous power gain of a unit-mean Rician channel, in dB."""
-        los = np.sqrt(self.k / (self.k + 1))
-        sc = np.sqrt(1 / (2 * (self.k + 1)))
+    def k_row(self, i):
+        """Rician K of all links of node i (None = the common K)."""
+        if self.k_nlos is None:
+            return None
+        return np.where(self.terrain_db[i] > self.nlos_loss, self.k_nlos, self.k)
+
+    def k_pair(self, u, v):
+        if self.k_nlos is None:
+            return None
+        return self.k_nlos if self.terrain_db[u, v] > self.nlos_loss else self.k
+
+    def rician_gain_db(self, size, k=None):
+        """Instantaneous power gain of a unit-mean Rician channel, in dB (k: linear K-factor,
+        scalar or array of the given size; None = the common K)."""
+        k = self.k if k is None else np.asarray(k, float)
+        los = np.sqrt(k / (k + 1))
+        sc = np.sqrt(1 / (2 * (k + 1)))
         h = los + sc * (self.rng.normal(size=size) + 1j * self.rng.normal(size=size))
         return 10 * np.log10(np.abs(h) ** 2)
 

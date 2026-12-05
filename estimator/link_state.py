@@ -15,18 +15,27 @@ STABLE, DEGRADING, BROKEN, RECOVERING = "Stable", "Degrading", "Broken", "Recove
 Z_EPS = 1.645          # one-sided z for epsilon = 0.05
 
 
-def let_lower_bound(dist, v_radial, r_eff, gps_sigma=3.0, dt_vel=1.0):
+def let_lower_bound(dist, v_radial, r_eff, gps_sigma=3.0, dt_vel=1.0, sig_d=None, sig_v=None,
+                    z=Z_EPS):
     """Kinematic residual link lifetime and its lower confidence bound (s).
 
     LET = (R_eff - d) / v_r for an opening link (v_r > 0), inf otherwise.
-    Position noise sigma propagates to d (sigma) and to v_r (sqrt(2) sigma / dt).
+    First-order propagation: Var(LET) = (sig_d^2 + LET^2 sig_v^2) / v_r^2, where sig_d and
+    sig_v are the standard deviations of the estimated distance and radial speed.
+    Legacy call (sig_d = sig_v = None, used up to stage 9): sig_d = gps_sigma and
+    sig_v = sqrt(2) gps_sigma / dt_vel. Revision (stage 10): independent GNSS errors at both
+    UAVs give sig_d = sqrt(2) gps_sigma; sig_v is that of the velocity source (GNSS Doppler,
+    or 2 gps_sigma / dt_vel for finite differences of positions).
     """
     if v_radial is None or not np.isfinite(v_radial) or v_radial <= 0.05:
         return np.inf, np.inf
     let = max(r_eff - dist, 0.0) / v_radial
-    sig_v = np.sqrt(2.0) * gps_sigma / dt_vel
-    sig_let = np.sqrt(gps_sigma ** 2 + (let * sig_v) ** 2) / v_radial
-    return let, max(let - Z_EPS * sig_let, 0.0)
+    if sig_d is None:
+        sig_d = gps_sigma
+    if sig_v is None:
+        sig_v = np.sqrt(2.0) * gps_sigma / dt_vel
+    sig_let = np.sqrt(sig_d ** 2 + (let * sig_v) ** 2) / v_radial
+    return let, max(let - z * sig_let, 0.0)
 
 
 class FourStateEstimator:
@@ -41,7 +50,8 @@ class FourStateEstimator:
                  k_stable=5, k_deg=3, k_mid=None, m_recover=3, fast_recover=True,
                  adaptive=False, slope_on_ewma=False, margin_span=None,
                  t_fixed=1.0, t_min=1.0, t_max=3.0, tau_sw=0.3, growth=1.5,
-                 use=("pdr", "margin", "slope", "let"), tblk_mode="state"):
+                 use=("pdr", "margin", "slope", "let"), tblk_mode="state",
+                 z=Z_EPS, early_degrade=None, window_s=None, use_tsnr=True):
         self.p = dict(rss_th=rss_th, r_eff=r_eff, alpha=alpha, pdr_stable=pdr_stable,
                       m_enter=m_enter, m_exit=m_exit, slope_th=slope_th, horizon=horizon,
                       k_stable=k_stable, k_deg=k_deg, m_recover=m_recover,
@@ -57,6 +67,17 @@ class FourStateEstimator:
         # ablation: inputs that drive the state machine; tblk_mode = "state" (t_blk acts on the
         # state and the interval) or "interval" (t_blk only shortens the HELLO interval)
         self.use, self.tblk_mode = set(use), tblk_mode
+        # revision options (defaults reproduce stages 3-9):
+        #   noise         (sig_d, sig_v) of the distance / radial speed fed to the LET bound;
+        #                 set by the simulator for noise-aware methods (None = legacy formula)
+        #   z             one-sided quantile of the bound (1.645 -> 95 %)
+        #   early_degrade Stable -> Degrading on the first miss (None = only when adaptive)
+        #   window_s      observation window in seconds instead of slots; the EWMA weight is
+        #                 then scaled to a 1 s reference step
+        #   use_tsnr      include the SNR-trend lifetime t_snr in L_low
+        self.noise, self.z, self.window_s, self.use_tsnr = None, z, window_s, use_tsnr
+        self.early_degrade = adaptive if early_degrade is None else early_degrade
+        self.t_last = None
 
     def _slope(self):
         pts = [(t, r) for t, ok, r in self.hist if ok]
@@ -69,9 +90,19 @@ class FourStateEstimator:
 
     def step(self, t, received, rss, dist, v_radial):
         p = self.p
+        alpha = p["alpha"]
+        if self.window_s is not None:
+            step = 1.0 if self.t_last is None else max(t - self.t_last, 1e-3)
+            alpha = 1.0 - (1.0 - alpha) ** step
+            self.t_last = t
         if received:
-            self.ewma = rss if self.ewma is None else p["alpha"] * rss + (1 - p["alpha"]) * self.ewma
+            self.ewma = rss if self.ewma is None else alpha * rss + (1 - alpha) * self.ewma
+        if self.window_s is not None and self.hist.maxlen is not None:
+            self.hist = deque(self.hist)                 # unbounded; pruned by age below
         self.hist.append((t, received, self.ewma if (self.slope_on_ewma and received) else rss))
+        if self.window_s is not None:
+            while len(self.hist) > 1 and self.hist[0][0] < t - self.window_s:
+                self.hist.popleft()
         if received:
             self.miss, self.good = 0, self.good + 1
         else:
@@ -79,12 +110,17 @@ class FourStateEstimator:
 
         pdr = np.mean([ok for _, ok, _ in self.hist])
         slope = self._slope()
-        _, let_low = let_lower_bound(dist, v_radial, p["r_eff"])
+        if self.noise is None and self.z == Z_EPS:
+            _, let_low = let_lower_bound(dist, v_radial, p["r_eff"])
+        else:
+            sd, sv = self.noise if self.noise is not None else (None, None)
+            _, let_low = let_lower_bound(dist, v_radial, p["r_eff"], sig_d=sd, sig_v=sv, z=self.z)
         t_snr = np.inf
-        if self.ewma is not None and slope < 0:
+        if self.use_tsnr and self.ewma is not None and slope < 0:
             t_snr = max(self.ewma - p["rss_th"], 0.0) / (-slope)
         t_blk = self.ext_lifetime
         self.l_low = min(let_low, t_snr, t_blk) if self.state != STABLE else min(let_low, t_blk)
+        self.inputs = (dist, v_radial, t_snr, self.state != STABLE)   # for coverage checks
 
         margin = (self.ewma - p["rss_th"]) if self.ewma is not None else -np.inf
         # inputs excluded by the ablation take neutral values in the state logic only
@@ -119,7 +155,7 @@ class FourStateEstimator:
                 k = p["k_deg"] if trending else p["k_mid"]
             if self.miss >= k:
                 s = BROKEN
-            elif s == STABLE and (warn or (self.adaptive and self.miss >= 1)):
+            elif s == STABLE and (warn or (self.early_degrade and self.miss >= 1)):
                 # with stretched HELLO intervals a single miss already costs seconds,
                 # so it moves the link to Degrading (shorter interval, k_deg confirmation)
                 s = DEGRADING
