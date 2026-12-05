@@ -316,7 +316,7 @@ Internet Engineering Task Force
 \oauthor{\bsnm{G{\"u}rses}, \binits{A.}},
 \oauthor{\bsnm{G{\"u}ven{\c{c}}}, \binits{{\. I}.}},
 \oauthor{\bsnm{Sichitiu}, \binits{M.L.}}, et al.:
-{AERPAW} {Find A Rover} ({AFAR}) Challenge dataset.
+{AERPAW} {Find-a-Rover} ({AFAR}) Challenge in {December} 2023.
 Dryad
 (2025).
 \doiurl{10.5061/dryad.18931zd4g}
@@ -588,8 +588,8 @@ ns-3 Network Simulator, release 3.49.
 \bauthor{\bsnm{Tang}, \binits{H.}}:
 \bctitle{Physical layer sensing driven routing for {UAV} {BVLOS} networks: A
   lightweight cross-layer approach}.
-In: \bbtitle{2026 IEEE 9th International Conference on Radio Frequency and
-  Antenna Technologies (RFAT)},
+In: \bbtitle{2026 IEEE International Conference on Radio Frequency and Antenna
+  Technologies (RFAT)},
 pp. \bfpage{364}--\blpage{369}
 (\byear{2026}).
 \doiurl{10.1109/RFAT69041.2026.11634171}
