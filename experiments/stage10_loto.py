@@ -1,4 +1,4 @@
-"""Stage 10 (revision): leave-one-team-out cross-validation of the estimator on AFAR.
+"""Stage 10: leave-one-team-out cross-validation of the estimator on AFAR.
 
 For each of the five teams, the estimator parameters (same 216-point grid as stage 3)
 and the RSSI threshold are selected on the flights of the other four teams and the

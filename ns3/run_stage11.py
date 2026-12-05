@@ -1,4 +1,4 @@
-"""Stage 11 (revision): ns-3 experiments requested by the reviewers (parallel, resumable).
+"""Stage 11: extended ns-3 experiments (parallel, resumable).
 
 Usage (inside WSL, from the repository root, with the venv active):
     python ns3/run_stage11.py --ns3 ~/ns-3-dev --quick      # 1 seed per part, ~10 min

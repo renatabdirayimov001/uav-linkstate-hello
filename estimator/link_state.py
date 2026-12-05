@@ -23,7 +23,7 @@ def let_lower_bound(dist, v_radial, r_eff, gps_sigma=3.0, dt_vel=1.0, sig_d=None
     First-order propagation: Var(LET) = (sig_d^2 + LET^2 sig_v^2) / v_r^2, where sig_d and
     sig_v are the standard deviations of the estimated distance and radial speed.
     Legacy call (sig_d = sig_v = None, used up to stage 9): sig_d = gps_sigma and
-    sig_v = sqrt(2) gps_sigma / dt_vel. Revision (stage 10): independent GNSS errors at both
+    sig_v = sqrt(2) gps_sigma / dt_vel. Stage 10: independent GNSS errors at both
     UAVs give sig_d = sqrt(2) gps_sigma; sig_v is that of the velocity source (GNSS Doppler,
     or 2 gps_sigma / dt_vel for finite differences of positions).
     """
@@ -67,7 +67,7 @@ class FourStateEstimator:
         # ablation: inputs that drive the state machine; tblk_mode = "state" (t_blk acts on the
         # state and the interval) or "interval" (t_blk only shortens the HELLO interval)
         self.use, self.tblk_mode = set(use), tblk_mode
-        # revision options (defaults reproduce stages 3-9):
+        # stage 10 options (defaults reproduce stages 3-9):
         #   noise         (sig_d, sig_v) of the distance / radial speed fed to the LET bound;
         #                 set by the simulator for noise-aware methods (None = legacy formula)
         #   z             one-sided quantile of the bound (1.645 -> 95 %)

@@ -1,4 +1,4 @@
-"""Stage 10: experiments for the revision after the two Q1 reviews (parallel, resumable).
+"""Stage 10: extended experiments (parallel, resumable).
 
 Usage (from the repository root, Windows PowerShell or WSL):
     python experiments/stage10.py --quick          # smoke test, ~10 min
@@ -10,7 +10,7 @@ so the script can be stopped and restarted at any time; finished runs are skippe
   calib     manoeuvre term sigma_man of the LET bound on training seeds 100-102
   tune      RFC 3626 hysteresis (scaling, interval) and the speed cap v_ref of the adaptive
             interval, training seeds 100-102            -> results/stage10_params.json
-  main      180-scenario grid, all baselines + RFC 3626 + revised proposed variants
+  main      180-scenario grid, all baselines + RFC 3626 + proposed variants (calibrated bound)
   sweep     fixed-interval curve of the estimator, with and without early Degrading
   stress    30/40 m/s, N = 50, random waypoint, zigzag, 4x traffic (+ speed cap)
   iabl      ablation of the interval rule
@@ -85,8 +85,8 @@ def grid(ns, vs, terrs=("flat", "mountain"), **kw):
 
 
 def part_jobs(part):
-    from sim_methods import revision_methods
-    allm = list(revision_methods())
+    from sim_methods import stage10_methods
+    allm = list(stage10_methods())
     if part == "main":
         sc = grid((10, 20, 30), (5, 10, 20))
         meths = BASES + PROP + ["Proposed (adaptive T, own interval)",
@@ -139,15 +139,15 @@ def make_cfg(job):
 
 def one_run(job):
     from sim.network import Simulator
-    from sim_methods import proposed_params, proposed_rev, rfc3626, revision_methods
+    from sim_methods import proposed_params, proposed_v2, rfc3626, stage10_methods
     if job["part"] == "tune":
         kw = json.loads(job["config"])
         if job["method"] == "RFC 3626 hysteresis":
             meth = rfc3626(**kw)
         else:
-            meth = proposed_rev(proposed_params(), adaptive=True, **kw)
+            meth = proposed_v2(proposed_params(), adaptive=True, **kw)
     else:
-        meth = revision_methods()[job["method"]]
+        meth = stage10_methods()[job["method"]]
     t0 = time.time()
     r = Simulator(make_cfg(job), meth, job["seed"]).run()
     r.update(job)

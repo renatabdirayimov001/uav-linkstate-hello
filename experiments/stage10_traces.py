@@ -1,4 +1,4 @@
-"""Stage 10 (revision): re-evaluation of the estimators on the held-out AFAR flights with
+"""Stage 10: re-evaluation of the estimators on the held-out AFAR flights with
 explicit break-onset accounting.
 
 For every true break (invalid run >= 4 s) the outcome is one of

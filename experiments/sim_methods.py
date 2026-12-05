@@ -81,11 +81,11 @@ def stage8_variants(prm=None):
     return v
 
 
-# ------------------------------------------------------------------ revision (stage 10)
+# ------------------------------------------------------------------ stage 10
 REV_PARAMS = "results/stage10_params.json"       # tuned RFC 3626 / speed-cap settings
 
 
-def revision_params():
+def stage10_params():
     if os.path.exists(REV_PARAMS):
         with open(REV_PARAMS) as fh:
             return json.load(fh)
@@ -98,26 +98,26 @@ def rfc3626(scaling=0.5, t_fixed=1.0):
     return dict(factory=lambda th, r: Rfc3626HysteresisEstimator(scaling=scaling, t_fixed=t_fixed))
 
 
-def proposed_rev(prm, adaptive, interval_mode="request", noise_aware=True, t_fixed=1.0,
+def proposed_v2(prm, adaptive, interval_mode="request", noise_aware=True, t_fixed=1.0,
                  penalty=1.5, node_rule="critical", tmax_vref=None, sigma_man=None, **est_kw):
-    """Revised proposed method: noise-aware LET bound and, for the adaptive interval,
+    """Proposed method (stage 10): noise-aware LET bound and, for the adaptive interval,
     receiver-requested intervals carried in the HELLOs (interval_mode = "request")."""
     m = proposed(prm, adaptive=adaptive, penalty=penalty, t_fixed=t_fixed, **est_kw)
     m.update(noise_aware=noise_aware, interval_mode=interval_mode if adaptive else "own",
              node_rule=node_rule, adaptive_stats=adaptive,
              t_min=est_kw.get("t_min", 1.0), tmax_vref=tmax_vref,
-             sigma_man=revision_params()["sigma_man"] if sigma_man is None else sigma_man)
+             sigma_man=stage10_params()["sigma_man"] if sigma_man is None else sigma_man)
     return m
 
 
-def revision_methods(prm=None, base=None, rev=None):
+def stage10_methods(prm=None, base=None, rev=None):
     """Every method used in stage 10, by name."""
     prm = prm or proposed_params()
     base = baseline_params() if base is None else base
-    rev = rev or revision_params()
+    rev = rev or stage10_params()
     m = {k: v for k, v in all_methods(prm, base).items() if not k.startswith("Proposed")}
     m["RFC 3626 hysteresis"] = rfc3626(**rev["RFC 3626 hysteresis"])
-    P = lambda **kw: proposed_rev(prm, **kw)   # noqa: E731
+    P = lambda **kw: proposed_v2(prm, **kw)   # noqa: E731
     m["Proposed (fixed T = 1 s)"] = P(adaptive=False)
     m["Proposed (adaptive T)"] = P(adaptive=True)
     m["Proposed (adaptive T, own interval)"] = P(adaptive=True, interval_mode="own")

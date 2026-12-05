@@ -129,8 +129,8 @@ Python PER curve (5 dB).
 | Python simulations (calibration, tuning, main grid, sweep, stress, ablations, air-to-air, group mobility, baseline curves, sensitivity, time step, coverage) | `python experiments/stage10.py` (`--quick` for a smoke test) | `results/stage10_runs.csv`, `stage10_tune_runs.csv`, `stage10_params.json`, `stage10_coverage*.csv` |
 | GNSS sensitivity of the lifetime bound | `python experiments/stage10_gnss_sensitivity.py` | `results/stage10_gnss_sensitivity.csv` |
 | ns-3 campaign (realistic PHY, RFC 3626, early-degrade curves, oracle misses, group mobility, high speed, load) | `python ns3/run_stage11.py --ns3 ~/ns-3-dev` (inside WSL/Linux) | `results/ns3_stage11_runs.csv` |
-| Every number of the paper | `python paper/stats_rev.py` | `results/paper_numbers_rev.txt` |
-| Figures of the paper | `python paper/figures/make_figures_rev.py` | `paper/figures/*.pdf` |
+| Every number of the paper | `python paper/stats_v2.py` | `results/paper_numbers_v2.txt` |
+| Figures of the paper | `python paper/figures/make_figures_v2.py` | `paper/figures/*.pdf` |
 
 The stage 10 runs took 431.7 min and the stage 11 runs 194.5 min on a desktop PC with 7 workers
 (Ubuntu 24.04 under WSL2, Python 3.12, ns-3.49). Logs: `results/stage10.log`, `results/stage11.log`.

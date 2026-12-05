@@ -1,6 +1,6 @@
-"""Every number of the revised manuscript (stage 10 Python runs, stage 11 ns-3 runs,
-stage 10 AFAR re-evaluation and coverage). Usage: python paper/stats_rev.py
-Output: printed tables (also saved to results/paper_numbers_rev.txt)."""
+"""Every number of the manuscript, version 2 (stage 10 Python runs, stage 11 ns-3 runs,
+stage 10 AFAR re-evaluation and coverage). Usage: python paper/stats_v2.py
+Output: printed tables (also saved to results/paper_numbers_v2.txt)."""
 import io
 import os
 import sys
@@ -210,5 +210,5 @@ if __name__ == "__main__":
     buf = io.StringIO()
     with redirect_stdout(buf):
         main()
-    open("results/paper_numbers_rev.txt", "w").write(buf.getvalue())
+    open("results/paper_numbers_v2.txt", "w").write(buf.getvalue())
     print(buf.getvalue())

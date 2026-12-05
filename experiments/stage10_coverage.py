@@ -1,4 +1,4 @@
-"""Stage 10 (revision): calibration and empirical coverage of the lifetime bound used by
+"""Stage 10: calibration and empirical coverage of the lifetime bound used by
 the adaptive interval, L_low = min(LET_low, t_snr) (t_snr only outside Stable).
 
 The bound is LET_low = LET - z sigma_LET with
@@ -39,11 +39,11 @@ TAU, TMIN, TMAX, Z = 0.3, 1.0, 3.0, 1.645
 
 def simulate(job):
     from sim.network import SimConfig, Simulator
-    from sim_methods import revision_methods
+    from sim_methods import stage10_methods
     terr, v, seed = job
     cfg = SimConfig(n_uav=20, speed=float(v), area=1000.0 * np.sqrt(2.0),
                     terrain_path=DEM if terr == "mountain" else None)
-    sim = Simulator(cfg, revision_methods()["Proposed (adaptive T)"], seed)
+    sim = Simulator(cfg, stage10_methods()["Proposed (adaptive T)"], seed)
     snr_log, d_log, probes = [], [], []
     mean_snr = sim.ch.mean_snr
 
@@ -148,8 +148,8 @@ def main():
         res.to_csv("results/stage10_coverage_calib.csv", index=False)
         print(f"sigma_man = {best} m/s -> {REV}")
         return
-    from sim_methods import revision_params
-    sm = revision_params()["sigma_man"]
+    from sim_methods import stage10_params
+    sm = stage10_params()["sigma_man"]
     df = run(list(range(args.seeds)), args.workers)
     df.to_csv("results/stage10_coverage_probes.csv.gz", index=False)
     rng = np.random.default_rng(3)

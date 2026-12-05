@@ -1,6 +1,6 @@
-"""Data figures of the revised manuscript (run from the repository root).
+"""Data figures of the manuscript, version 2 (run from the repository root).
 
-    python paper/figures/make_figures_rev.py
+    python paper/figures/make_figures_v2.py
 
 Inputs: results/stage10_runs.csv, results/ns3_stage11_runs.csv, results/stage10_traces*.csv,
 results/stage10_coverage_calib.csv (or the calibration table embedded below if absent).
@@ -20,7 +20,7 @@ sys.path.insert(0, os.getcwd())
 sys.path.insert(0, os.path.join(os.getcwd(), "paper", "figures"))
 from make_figures import BLUE, ORANGE, GRAY, INK, INK2, ci95, OUT  # noqa: E402,F401
 sys.path.insert(0, os.path.join(os.getcwd(), "paper"))
-from stats_rev import curve_gaps  # noqa: E402
+from stats_v2 import curve_gaps  # noqa: E402
 
 SHORT = {"EE-Hello": "EE-Hello", "OLSR (HELLO 2 s)": "OLSR 2 s", "OLSR-SLD": "OLSR-SLD",
          "LET-CDF": "LET-CDF", "Fixed HELLO 1 s": "Fixed 1 s", "RFC 3626 hysteresis": "RFC 3626 hyst.",

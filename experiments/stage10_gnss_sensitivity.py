@@ -1,4 +1,4 @@
-"""Stage 10 (revision): sensitivity of the coverage of the calibrated lifetime bound
+"""Stage 10: sensitivity of the coverage of the calibrated lifetime bound
 (sigma_man fixed at its calibrated value) to the GNSS position error and to the velocity
 source (Doppler radial-speed error 0.5 m/s, or finite differences of positions over 1 s).
 Flat swarms of 20 UAVs at 10 and 20 m/s, test seeds.
@@ -39,8 +39,8 @@ def main():
     ap.add_argument("--seeds", type=int, default=2)
     ap.add_argument("--workers", type=int, default=max(1, os.cpu_count() - 1))
     a = ap.parse_args()
-    from sim_methods import revision_params
-    sm = revision_params()["sigma_man"]
+    from sim_methods import stage10_params
+    sm = stage10_params()["sigma_man"]
     settings = [(1.0, "doppler"), (3.0, "doppler"), (5.0, "doppler"), (3.0, "fd")]
     jobs = [(g, vel, v, s) for g, vel in settings for v in (10, 20) for s in range(a.seeds)]
     with Pool(a.workers) as p:

@@ -81,7 +81,7 @@ struct SimCfg
     double lambda = 3e8 / 2.4e9;
     std::string phyMode = "OfdmRate18Mbps"; // 50 % HELLO success at 4.8 dB SNR (Python: 5 dB)
     std::string out = "ns3_runs.csv";
-    // revision (stage 11) options; the defaults reproduce stage 9
+    // stage 11 options; the defaults reproduce stage 9
     bool preamble = false;        // threshold preamble detection (4 dB, minimum RSSI below)
     double preambleMinRssi = -90; // dBm: typical 802.11a chipset sensitivity at 6 Mb/s
     bool oracleMiss = false;      // receivers learn every missed HELLO at its send time
@@ -738,7 +738,7 @@ struct Metrics
     double helloBytes = 0, falseDown = 0, missedDown = 0, linkTime = 0, outage = 0;
     std::vector<double> delays, detDelays;
     uint64_t breaks = 0, warned = 0, nhChanges = 0, nhChecks = 0;
-    // revision metrics
+    // stage 11 metrics
     double tcBytes = 0, tSum = 0;
     uint64_t tN = 0, tAtMin = 0, brkAlready = 0, brkDetected = 0, brkMissed = 0;
     std::vector<double> detAfter, detCens;

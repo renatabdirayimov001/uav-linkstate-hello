@@ -36,7 +36,7 @@ class SimConfig:
     gps_sigma: float = 3.0
     warmup: float = 20.0
     channel: dict = field(default_factory=dict)
-    # revision (stage 10) options; defaults reproduce stages 3-9
+    # stage 10 options; defaults reproduce stages 3-9
     vel_source: str = "doppler"              # "doppler": sigma_vr = vr_sigma; "fd": 2 sigma / 1 s
     vr_sigma: float = 0.5                    # radial-speed error of GNSS Doppler velocity (m/s)
     tc_header_bytes: int = 16                # TC message: header + 8 bytes per advertised link
@@ -74,7 +74,7 @@ class Simulator:
         self.prev_nh = {}
         self.phys_down_since = {}
         self.last_ok = {s: None for s in self.sources}
-        # revision: receiver-requested intervals, node-interval and state statistics
+        # stage 10: receiver-requested intervals, node-interval and state statistics
         self.known_req = {}                            # (sender, requester) -> (T, time)
         self.last_T = np.full(self.N, np.nan)
         self.m.update(tc_bytes=0.0, brk_already=0, brk_detected=0, brk_missed=0,
@@ -367,7 +367,7 @@ class Simulator:
             "outage_%": 100 * m["outage"] / (T * len(self.sources)),
             "early_warning_%": 100 * m["warned"] / max(m["breaks"], 1),
             "route_change_%": 100 * m["nh_changes"] / max(m["nh_checks"], 1),
-            # revision metrics
+            # stage 10 metrics
             "tc_Bps_per_node": m["tc_bytes"] / T / self.N,
             "control_Bps_per_node": m["hello_bytes"] / self.cfg.duration / self.N
                                     + m["tc_bytes"] / T / self.N,

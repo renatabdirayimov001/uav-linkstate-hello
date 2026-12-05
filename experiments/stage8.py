@@ -1,4 +1,4 @@
-"""Stage 8: experiments requested by the internal Q1 review (parallel, resumable).
+"""Stage 8: fair baseline tuning, ablation, fixed-interval sweep and stress scenarios (parallel, resumable).
 
 Usage (from the repository root, Windows PowerShell):
     .\\venv\\Scripts\\python.exe experiments\\stage8.py --quick      # smoke test, ~5 min
