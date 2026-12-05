@@ -25,3 +25,4 @@ paper/*.log
 paper/*.blg
 paper/*.out
 paper/build.log
+paper/response.*
