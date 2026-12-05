@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * ns-3 cross-validation of the four-state link estimator and the adaptive HELLO interval.
  *
