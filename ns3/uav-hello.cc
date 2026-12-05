@@ -81,6 +81,14 @@ struct SimCfg
     double lambda = 3e8 / 2.4e9;
     std::string phyMode = "OfdmRate18Mbps"; // 50 % HELLO success at 4.8 dB SNR (Python: 5 dB)
     std::string out = "ns3_runs.csv";
+    // revision (stage 11) options; the defaults reproduce stage 9
+    bool preamble = false;        // threshold preamble detection (4 dB, minimum RSSI below)
+    double preambleMinRssi = -90; // dBm: typical 802.11a chipset sensitivity at 6 Mb/s
+    bool oracleMiss = false;      // receivers learn every missed HELLO at its send time
+    std::string mobility = "gm";  // gm (Gauss-Markov) | group (reference point groups of 5)
+    bool tcTx = false;            // transmit one TC message per node every tcInterval
+    std::string bound = "legacy"; // legacy | calibrated (sqrt(2) sigma, sigma_man)
+    double sigmaMan = 4.0;        // m/s, calibrated in stage 10 (results/stage10_params.json)
 };
 
 static SimCfg g;
@@ -95,15 +103,23 @@ enum State
 };
 
 static std::pair<double, double>
-LetLowerBound(double dist, double vr, double rEff, double gpsSigma = 3.0, double dtVel = 1.0)
+LetLowerBound(double dist, double vr, double rEff, double gpsSigma = 3.0, double dtVel = 1.0,
+              double sigD = -1, double sigV = -1)
 {
     if (!std::isfinite(vr) || vr <= 0.05)
     {
         return {INF, INF};
     }
     double let = std::max(rEff - dist, 0.0) / vr;
-    double sigV = std::sqrt(2.0) * gpsSigma / dtVel;
-    double sigLet = std::sqrt(gpsSigma * gpsSigma + std::pow(let * sigV, 2)) / vr;
+    if (sigD < 0)
+    {
+        sigD = gpsSigma;
+    }
+    if (sigV < 0)
+    {
+        sigV = std::sqrt(2.0) * gpsSigma / dtVel;
+    }
+    double sigLet = std::sqrt(sigD * sigD + std::pow(let * sigV, 2)) / vr;
     return {let, std::max(let - Z_EPS * sigLet, 0.0)};
 }
 
@@ -147,6 +163,38 @@ class TimeoutEstimator : public Estimator
     int k;
     double tFixed;
     int miss = 0;
+};
+
+// estimator/link_state.py Rfc3626HysteresisEstimator: OLSR link hysteresis (RFC 3626, 14.3)
+class Rfc3626Estimator : public Estimator
+{
+  public:
+    Rfc3626Estimator(double scaling, double tFixed)
+        : s(scaling),
+          tFixed(tFixed)
+    {
+    }
+
+    State Step(double, bool received, double, double, double) override
+    {
+        q = (1 - s) * q + (received ? s : 0.0);
+        if (state == STABLE && q < low)
+        {
+            state = BROKEN;
+        }
+        else if (state == BROKEN && q > high)
+        {
+            state = STABLE;
+        }
+        return state;
+    }
+
+    double NextInterval() override
+    {
+        return tFixed;
+    }
+
+    double s, tFixed, q = 1.0, high = 0.8, low = 0.3;
 };
 
 // baselines/hello_schemes.py: _AdaptiveTimeout subclasses
@@ -208,7 +256,7 @@ class FourStateEstimator : public Estimator
         double alpha = 0.3, pdrStable = 0.6, mEnter = 2.0, mExit = 4.0, slopeTh = -1.5;
         double horizon = 5.0;
         int kStable = 4, kDeg = 2, kMid = 3, mRecover = 1;
-        bool fastRecover = true, adaptive = false;
+        bool fastRecover = true, adaptive = false, earlyDegrade = false;
         double tFixed = 1.0, tMin = 1.0, tMax = 3.0, tauSw = 0.3, growth = 1.5;
     };
 
@@ -278,7 +326,12 @@ class FourStateEstimator : public Estimator
         }
         pdr /= hist.size();
         double slope = Slope();
-        double letLow = LetLowerBound(dist, vr, p.rEff).second;
+        // calibrated bound: both positions carry GNSS noise (sqrt(2) sigma); the velocity in
+        // the HELLO is exact here, so sigma_v is the manoeuvre term alone
+        double letLow = (g.bound == "calibrated")
+                            ? LetLowerBound(dist, vr, p.rEff, 3.0, 1.0, std::sqrt(2.0) * g.gpsSigma,
+                                            g.sigmaMan).second
+                            : LetLowerBound(dist, vr, p.rEff).second;
         double tSnr = INF;
         if (hasEwma && slope < 0)
         {
@@ -301,7 +354,7 @@ class FourStateEstimator : public Estimator
             {
                 s = BROKEN;
             }
-            else if (s == STABLE && (warn || (p.adaptive && miss >= 1)))
+            else if (s == STABLE && (warn || (p.earlyDegrade && miss >= 1)))
             {
                 s = DEGRADING;
             }
@@ -377,7 +430,7 @@ class FourStateEstimator : public Estimator
 struct Method
 {
     std::string name;
-    bool proactive = false;
+    bool proactive = false, adaptive = false;
     double degradingPenalty = 1.5, recoveringPenalty = 10.0;
     std::function<Estimator*()> factory;
 };
@@ -399,8 +452,10 @@ MakeMethod(const std::string& key)
     auto proposed = [&](bool adaptive, double tFixed) {
         FourStateEstimator::Params q = fp;
         q.adaptive = adaptive;
+        q.earlyDegrade = adaptive;
         q.tFixed = tFixed;
         m.proactive = true;
+        m.adaptive = adaptive;
         m.factory = [q]() { return new FourStateEstimator(q); };
     };
     if (key == "Fixed_1s")
@@ -420,20 +475,32 @@ MakeMethod(const std::string& key)
             return new AdaptiveTimeout(AdaptiveTimeout::FUZZY, rEff, 2, 0.75);
         };
     }
-    else if (key == "Proposed_fixed1")
+    else if (key == "RFC3626")
     {
-        m.name = "Proposed (fixed T = 1 s)";
-        proposed(false, 1.0);
+        m.name = "RFC 3626 hysteresis";
+        m.factory = []() { return new Rfc3626Estimator(0.5, 1.0); }; // tuned in stage 10
     }
-    else if (key == "Proposed_fixed1.5")
+    else if (key.rfind("Proposed_fixed", 0) == 0)
     {
-        m.name = "Proposed (fixed T = 1.5 s)";
-        proposed(false, 1.5);
-    }
-    else if (key == "Proposed_fixed2")
-    {
-        m.name = "Proposed (fixed T = 2 s)";
-        proposed(false, 2.0);
+        // Proposed_fixed<T>[_ed]: fixed interval T s, _ed = Stable -> Degrading on 1st miss
+        std::string rest = key.substr(14);
+        bool ed = rest.size() > 3 && rest.substr(rest.size() - 3) == "_ed";
+        if (ed)
+        {
+            rest = rest.substr(0, rest.size() - 3);
+        }
+        double T = std::stod(rest);
+        std::ostringstream nm;
+        nm << "Proposed (fixed T = " << T << " s" << (ed ? ", early degrade" : "") << ")";
+        m.name = nm.str();
+        proposed(false, T);
+        if (ed)
+        {
+            FourStateEstimator::Params q = fp;
+            q.tFixed = T;
+            q.earlyDegrade = true;
+            m.factory = [q]() { return new FourStateEstimator(q); };
+        }
     }
     else if (key == "Proposed_adaptive")
     {
@@ -510,6 +577,8 @@ static Ptr<UniformRandomVariable> ruMob, ruHello, ruTraffic;
 // mobility (sim/mobility.py GaussMarkov3D)
 static std::vector<double> mx, my, mh, mspeed, mheading, mvz;
 static std::vector<Vector> gVel;
+// group mobility (sim/mobility.py GroupMobility): Gauss-Markov reference points + offsets
+static std::vector<double> rx_, ry_, rh_, rspeed, rheading, rvz, ox, oy, odh;
 
 // channel state
 static std::vector<std::vector<double>> gShadow, gTerrainDb;
@@ -669,6 +738,10 @@ struct Metrics
     double helloBytes = 0, falseDown = 0, missedDown = 0, linkTime = 0, outage = 0;
     std::vector<double> delays, detDelays;
     uint64_t breaks = 0, warned = 0, nhChanges = 0, nhChecks = 0;
+    // revision metrics
+    double tcBytes = 0, tSum = 0;
+    uint64_t tN = 0, tAtMin = 0, brkAlready = 0, brkDetected = 0, brkMissed = 0;
+    std::vector<double> detAfter, detCens;
 };
 
 static Metrics M;
@@ -737,6 +810,31 @@ TopologySnapshot()
             gCritical[nh[k]].insert(u);
         }
     }
+    // TC: every node originates one message listing its usable links (flooding not modelled);
+    // with tcTx the messages are sent as one-hop broadcasts and load the channel
+    if (Simulator::Now().GetSeconds() >= g.warmup || g.tcTx)
+    {
+        for (uint32_t u = 0; u < N; u++)
+        {
+            uint32_t links = 0;
+            for (uint32_t v = 0; v < N; v++)
+            {
+                links += gViewUp[u][v];
+            }
+            uint32_t bytes = 16 + 8 * links;
+            if (Simulator::Now().GetSeconds() >= g.warmup)
+            {
+                M.tcBytes += bytes;
+            }
+            if (g.tcTx)
+            {
+                Simulator::Schedule(Seconds(ruHello->GetValue(0, 0.5)), [u, bytes]() {
+                    gHelloSock[u]->SendTo(Create<Packet>(bytes), 0,
+                                          InetSocketAddress(Ipv4Address("255.255.255.255"), 9002));
+                });
+            }
+        }
+    }
     Simulator::Schedule(Seconds(g.tcInterval), &TopologySnapshot);
 }
 
@@ -803,6 +901,26 @@ StepLink(uint32_t rx, uint32_t tx, bool received, double rss)
     }
 }
 
+// oracle miss detection: every receiver that knows the sender is told at the send time
+// (+ 50 ms, the same guard as the timeout) whether this HELLO arrived
+static void
+OracleCheck(uint32_t tx, double tSend)
+{
+    for (auto& kv : gLinks)
+    {
+        if (kv.first.second != tx)
+        {
+            continue;
+        }
+        Link& l = kv.second;
+        if (l.tLast < tSend)
+        {
+            l.missRun++;
+            StepLink(kv.first.first, tx, false, 0.0);
+        }
+    }
+}
+
 static void
 OnHelloRx(Ptr<Socket> sock)
 {
@@ -840,7 +958,10 @@ OnHelloRx(Ptr<Socket> sock)
         double rss = gLastRx[rx][tx] - g.noise; // RSSI of this frame, as SNR above the noise floor
         StepLink(rx, tx, true, rss);
         // next HELLO is due within T * 1.1 (sender jitter); one 50 ms guard for access delay
-        l.timer = Simulator::Schedule(Seconds(h.T * 1.1 + 0.05), &OnTimeout, rx, tx);
+        if (!g.oracleMiss)
+        {
+            l.timer = Simulator::Schedule(Seconds(h.T * 1.1 + 0.05), &OnTimeout, rx, tx);
+        }
     }
 }
 
@@ -894,6 +1015,17 @@ SendHello(uint32_t i)
                           InetSocketAddress(Ipv4Address("255.255.255.255"), 9000));
     M.helloBytes += buf.size();
     M.hellos++;
+    double now = Simulator::Now().GetSeconds();
+    if (g.oracleMiss)
+    {
+        Simulator::Schedule(Seconds(0.05), &OracleCheck, i, now);
+    }
+    if (now >= g.warmup && i != GS && gMethod.adaptive)
+    {
+        M.tSum += T;
+        M.tN++;
+        M.tAtMin += (T <= 1.0 + 1e-6);
+    }
     Simulator::Schedule(Seconds(T * ruHello->GetValue(0.9, 1.1)), &SendHello, i);
 }
 
@@ -1069,17 +1201,37 @@ LinkMetrics()
                 gPhysDown[key] = {now, false};
                 M.breaks++;
                 M.warned += (kv.second.est->state != STABLE);
+                if (!up)
+                {
+                    M.brkAlready++;
+                    M.detCens.push_back(0.0);
+                }
             }
             auto& pd = gPhysDown[key];
             if (!pd.second && !up)
             {
                 M.detDelays.push_back(now - pd.first);
                 pd.second = true;
+                if (now > pd.first)
+                {
+                    M.brkDetected++;
+                    M.detAfter.push_back(now - pd.first);
+                    M.detCens.push_back(now - pd.first);
+                }
             }
         }
         else if (s > th)
         {
-            gPhysDown.erase(key);
+            auto it = gPhysDown.find(key);
+            if (it != gPhysDown.end())
+            {
+                if (!it->second.second)
+                {
+                    M.brkMissed++;
+                    M.detCens.push_back(now - it->second.first);
+                }
+                gPhysDown.erase(it);
+            }
         }
     }
 }
@@ -1093,7 +1245,51 @@ Tick(uint32_t step)
     {
         prev[i] = Pos(i);
     }
-    for (uint32_t i = 0; i < g.nUav; i++)
+    if (g.mobility == "group")
+    {
+        // reference points: same Gauss-Markov update as below
+        for (size_t k = 0; k < rx_.size(); k++)
+        {
+            rspeed[k] = a * rspeed[k] + (1 - a) * g.speed + s * 0.3 * g.speed * rnMob->GetValue();
+            rspeed[k] = std::clamp(rspeed[k], 0.2 * g.speed, 1.8 * g.speed);
+            bool edge = rx_[k] < 0.1 * A || ry_[k] < 0.1 * A || rx_[k] > 0.9 * A || ry_[k] > 0.9 * A;
+            double toC = std::atan2(A / 2 - ry_[k], A / 2 - rx_[k]);
+            rheading[k] = a * rheading[k] + (1 - a) * (edge ? toC : rheading[k]) +
+                          s * 0.4 * rnMob->GetValue();
+            rvz[k] = a * rvz[k] + s * 0.5 * rnMob->GetValue();
+            rx_[k] = std::clamp(rx_[k] + std::cos(rheading[k]) * rspeed[k] * dt, 0.0, A);
+            ry_[k] = std::clamp(ry_[k] + std::sin(rheading[k]) * rspeed[k] * dt, 0.0, A);
+            rh_[k] = std::clamp(rh_[k] + rvz[k] * dt, 50.0, 120.0);
+        }
+        const double radius = 150.0, wander = 1.5;
+        for (uint32_t i = 0; i < g.nUav; i++)
+        {
+            size_t k = i / 5;
+            double nx_ = ox[i] + wander * rnMob->GetValue() * dt;
+            double ny_ = oy[i] + wander * rnMob->GetValue() * dt;
+            double r = std::hypot(nx_, ny_);
+            if (r > radius)
+            {
+                nx_ *= radius / r;
+                ny_ *= radius / r;
+            }
+            ox[i] = nx_;
+            oy[i] = ny_;
+            double x = std::clamp(rx_[k] + ox[i], 0.0, A), y = std::clamp(ry_[k] + oy[i], 0.0, A);
+            double h = std::clamp(rh_[k] + odh[i], 50.0, 120.0);
+            double vx = (x - mx[i]) / dt, vy = (y - my[i]) / dt, vz = (h - mh[i]) / dt;
+            mx[i] = x;
+            my[i] = y;
+            mh[i] = h;
+            Vector cur = Pos(i);
+            Vector next(mx[i], my[i], gTerrain.Height(mx[i], my[i]) + mh[i]);
+            gVel[i] = Vector(vx, vy, vz);
+            gMob[i]->SetPosition(cur);
+            gMob[i]->SetVelocity(
+                Vector((next.x - cur.x) / dt, (next.y - cur.y) / dt, (next.z - cur.z) / dt));
+        }
+    }
+    for (uint32_t i = 0; i < g.nUav && g.mobility != "group"; i++)
     {
         mspeed[i] = a * mspeed[i] + (1 - a) * g.speed + s * 0.3 * g.speed * rnMob->GetValue();
         mspeed[i] = std::clamp(mspeed[i], 0.2 * g.speed, 1.8 * g.speed);
@@ -1158,7 +1354,16 @@ SetupWifi(NetDeviceContainer& devs)
     phy.Set("RxNoiseFigure", DoubleValue(6.0));
     // the default preamble detection (-82 dBm minimum RSSI) would cut every link below
     // ~13 dB SNR; the PHY error model alone decides reception, as in the Python PER curve
-    phy.DisablePreambleDetectionModel();
+    if (g.preamble)
+    {
+        phy.SetPreambleDetectionModel("ns3::ThresholdPreambleDetectionModel",
+                                      "Threshold", DoubleValue(4.0),
+                                      "MinimumRssi", DoubleValue(g.preambleMinRssi));
+    }
+    else
+    {
+        phy.DisablePreambleDetectionModel();
+    }
     WifiHelper wifi;
     wifi.SetStandard(WIFI_STANDARD_80211a);
     wifi.SetRemoteStationManager("ns3::ConstantRateWifiManager",
@@ -1186,7 +1391,10 @@ WriteRow()
     {
         f << "pdr,delay_mean_ms,delay_p95_ms,hello_Bps_per_node,hellos_per_s_per_node,"
              "false_down_%,missed_down_%,detect_delay_s,outage_%,early_warning_%,"
-             "route_change_%,n_uav,speed,terrain,seed,method,simulator\n";
+             "route_change_%,n_uav,speed,terrain,seed,method,simulator,"
+             "tc_Bps_per_node,control_Bps_per_node,brk_already_%,brk_detected_%,brk_missed_%,"
+             "detect_after_onset_s,detect_censored_s,T_mean_s,T_at_min_%,mobility,status_rate,"
+             "n_sources,preamble,oracle_miss,tc_tx,bound\n";
     }
     f << (double)M.delivered / std::max<uint64_t>(M.sent, 1) << "," << mean(d) * 1000 << ","
       << p95 * 1000 << "," << M.helloBytes / g.duration / N << ","
@@ -1195,7 +1403,15 @@ WriteRow()
       << 100 * M.outage / (T * gSources.size()) << ","
       << 100.0 * M.warned / std::max<uint64_t>(M.breaks, 1) << ","
       << 100.0 * M.nhChanges / std::max<uint64_t>(M.nhChecks, 1) << "," << g.nUav << ","
-      << g.speed << "," << g.terrain << "," << g.seed << ",\"" << gMethod.name << "\",ns-3\n";
+      << g.speed << "," << g.terrain << "," << g.seed << ",\"" << gMethod.name << "\",ns-3,"
+      << M.tcBytes / T / N << "," << M.helloBytes / g.duration / N + M.tcBytes / T / N << ","
+      << 100.0 * M.brkAlready / std::max<uint64_t>(M.breaks, 1) << ","
+      << 100.0 * M.brkDetected / std::max<uint64_t>(M.breaks, 1) << ","
+      << 100.0 * M.brkMissed / std::max<uint64_t>(M.breaks, 1) << "," << mean(M.detAfter) << ","
+      << mean(M.detCens) << "," << (M.tN ? M.tSum / M.tN : NAN) << ","
+      << (M.tN ? 100.0 * M.tAtMin / M.tN : NAN) << "," << g.mobility << "," << g.statusRate
+      << "," << g.nSources << "," << g.preamble << "," << g.oracleMiss << "," << g.tcTx << ","
+      << g.bound << "\n";
 }
 
 static uint32_t gCalibGot = 0;
@@ -1273,6 +1489,15 @@ main(int argc, char* argv[])
     cmd.AddValue("out", "CSV file (appended)", g.out);
     cmd.AddValue("calib", "print the HELLO success ratio at calibSnr and exit", calib);
     cmd.AddValue("calibSnr", "mean SNR (dB) of the calibration link", calibSnr);
+    cmd.AddValue("statusRate", "status packets per second per source", g.statusRate);
+    cmd.AddValue("nSources", "number of traffic sources", g.nSources);
+    cmd.AddValue("preamble", "threshold preamble detection on", g.preamble);
+    cmd.AddValue("preambleMinRssi", "preamble detection minimum RSSI (dBm)", g.preambleMinRssi);
+    cmd.AddValue("oracleMiss", "receivers learn every missed HELLO (no timeouts)", g.oracleMiss);
+    cmd.AddValue("mobility", "gm | group", g.mobility);
+    cmd.AddValue("tcTx", "transmit TC messages as one-hop broadcasts", g.tcTx);
+    cmd.AddValue("bound", "legacy | calibrated LET bound", g.bound);
+    cmd.AddValue("sigmaMan", "manoeuvre term of the calibrated bound (m/s)", g.sigmaMan);
     cmd.Parse(argc, argv);
 
     RngSeedManager::SetSeed(12345);
@@ -1346,6 +1571,39 @@ main(int argc, char* argv[])
         mh[i] = ruMob->GetValue(50.0, 120.0);
         mheading[i] = ruMob->GetValue(0, 2 * M_PI);
         gMob[i]->SetPosition(Vector(mx[i], my[i], gTerrain.Height(mx[i], my[i]) + mh[i]));
+    }
+    if (g.mobility == "group")
+    {
+        size_t ng = (g.nUav + 4) / 5;
+        rx_.resize(ng);
+        ry_.resize(ng);
+        rh_.resize(ng);
+        rspeed.assign(ng, g.speed);
+        rheading.resize(ng);
+        rvz.assign(ng, 0.0);
+        for (size_t k = 0; k < ng; k++)
+        {
+            rx_[k] = ruMob->GetValue(0.2 * g.area, 0.8 * g.area);
+            ry_[k] = ruMob->GetValue(0.2 * g.area, 0.8 * g.area);
+            rh_[k] = ruMob->GetValue(50.0, 120.0);
+            rheading[k] = ruMob->GetValue(0, 2 * M_PI);
+        }
+        ox.resize(g.nUav);
+        oy.resize(g.nUav);
+        odh.resize(g.nUav);
+        for (uint32_t i = 0; i < g.nUav; i++)
+        {
+            double ang = ruMob->GetValue(0, 2 * M_PI);
+            double rad = 150.0 * std::sqrt(ruMob->GetValue(0.05, 1.0));
+            ox[i] = rad * std::cos(ang);
+            oy[i] = rad * std::sin(ang);
+            odh[i] = ruMob->GetValue(-15.0, 15.0);
+            size_t k = i / 5;
+            mx[i] = std::clamp(rx_[k] + ox[i], 0.0, g.area);
+            my[i] = std::clamp(ry_[k] + oy[i], 0.0, g.area);
+            mh[i] = std::clamp(rh_[k] + odh[i], 50.0, 120.0);
+            gMob[i]->SetPosition(Vector(mx[i], my[i], gTerrain.Height(mx[i], my[i]) + mh[i]));
+        }
     }
     double c = g.area / 2;
     gMob[GS]->SetPosition(Vector(c, c, gTerrain.Height(c, c) + 2.0));

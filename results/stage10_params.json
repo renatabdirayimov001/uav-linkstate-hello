@@ -1,0 +1,8 @@
+{
+  "sigma_man": 4.0,
+  "RFC 3626 hysteresis": {
+    "scaling": 0.5,
+    "t_fixed": 1.0
+  },
+  "tmax_vref": 10.0
+}
