@@ -11,6 +11,7 @@ Parts (finished runs are appended to results/stage14_runs.csv and skipped on res
           state, delete after 2 misses, no penalty (binary k = 4), Kalman with k = 4
   robust  4S-MC and the Kalman baseline in the stress, air-to-air and group-mobility
           scenarios of stage 10 (paired with the stage-10 runs of the same seeds)
+  final   main grid with the ten-seed selections (4S-MC k = 4, penalty 3; 4S-XL penalty 2)
   nlb     4S-XL with the non-linearised lifetime bound on the 120 scenarios with 10/20 m/s:
           adaptive interval (local and requested) and the fixed-interval curve (early degrade)
 """
@@ -59,6 +60,11 @@ def methods():
     for T in (1.0, 1.5, 2.0, 2.5, 3.0):
         m[f"XL-NL: fixed T = {T:g} s, early degrade"] = proposed_v2(
             prm, adaptive=False, t_fixed=T, early_degrade=True, **nl)
+    # selections of the ten-seed tuning (results/stage14_params.json)
+    m["4S-MC (10-seed tuning: k = 4, penalty 3)"] = stage12_baseline("Timeout + soft penalties", k=4, penalty=3.0)
+    m["4S-XL, T = 1 s (10-seed tuning: penalty 2)"] = proposed_v2(prm, adaptive=False, penalty=2.0)
+    m["4S-XL, adaptive (10-seed tuning: penalty 2)"] = proposed_v2(prm, adaptive=True, interval_mode="own",
+                                                                   penalty=2.0)
     return m
 
 
@@ -111,6 +117,10 @@ def part_jobs(part, seeds):
         sc = s10.grid((10, 20, 30), (10, 20))
         meths = [m for m in methods() if m.startswith("XL-NL:")]
         return [dict(s, part=part, seed=sd, method=m) for s, sd, m in itertools.product(sc, seeds, meths)]
+    if part == "final":
+        sc = s10.grid((10, 20, 30), (5, 10, 20))
+        meths = [m for m in methods() if "10-seed tuning" in m]
+        return [dict(s, part=part, seed=sd, method=m) for s, sd, m in itertools.product(sc, seeds, meths)]
     raise ValueError(part)
 
 
@@ -133,7 +143,7 @@ def do_tune(workers, seeds):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", choices=["tune10", "mcabl", "robust", "nlb", "all"], default="all")
+    ap.add_argument("--part", choices=["tune10", "mcabl", "robust", "nlb", "final", "all"], default="all")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--workers", type=int, default=max(1, os.cpu_count() - 1))
     args = ap.parse_args()
@@ -144,7 +154,7 @@ def main():
         test, train = [0], [100]
     if not os.path.exists(s10.DEM):
         print(f"WARNING: {s10.DEM} not found - mountain runs will fail.")
-    parts = ["tune10", "mcabl", "robust", "nlb"] if args.part == "all" else [args.part]
+    parts = ["tune10", "mcabl", "robust", "nlb", "final"] if args.part == "all" else [args.part]
     t0 = time.time()
     for p in parts:
         print(f"\n### part: {p}", flush=True)

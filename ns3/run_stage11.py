@@ -37,7 +37,7 @@ from multiprocessing import Pool
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN_DIR = os.path.join(ROOT, "results", "ns3", "stage11")
 MERGED = os.path.join(ROOT, "results", "ns3_stage11_runs.csv")
-PARTS = ["realism", "core", "oracle", "group", "speed", "load", "fair"]
+PARTS = ["realism", "core", "oracle", "group", "speed", "load", "fair", "final"]
 
 OLD = ["Fixed_1s", "OLSR_SLD", "Fuzzy", "Proposed_fixed1", "Proposed_fixed1.5",
        "Proposed_fixed2", "Proposed_adaptive"]
@@ -101,6 +101,13 @@ def jobs_for(part, seeds):
             for rate in (4, 16):
                 add("flat", 20, v, BASE + CURVE_ED + ["Proposed_adaptive"],
                     nSources=8, statusRate=rate, **real)
+    elif part == "final":
+        # stage 14: the ten-seed tuning selections in the core scenarios
+        for terr in ("flat", "mountain"):
+            for n in (20, 30):
+                for v in (10, 20):
+                    add(terr, n, v, ["TimeoutSoft_k4_p3", "Proposed_fixed1_pen2", "Proposed_adaptive_pen2"],
+                        **real)
     elif part == "fair":
         # stage 12: same eight core scenarios, paired with the core runs of the same seeds
         for terr in ("flat", "mountain"):

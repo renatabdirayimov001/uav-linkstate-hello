@@ -86,13 +86,16 @@ def simulate(job):
     return rows
 
 
-def l_low(df, sigma_man, legacy=False, z=Z):
+def l_low(df, sigma_man, legacy=False, z=Z, nonlinear=False):
     let = np.maximum(df.r_eff - df.dist, 0) / df.vr
     if legacy:
         sd, sv = 3.0, np.sqrt(2) * 3.0
     else:
         sd, sv = df.sig_d, np.hypot(df.sig_vr, sigma_man)
-    low = np.maximum(let - z * np.sqrt(sd ** 2 + (let * sv) ** 2) / df.vr, 0)
+    if nonlinear:   # stage 14: (R - d - z sd) / (v_r + z sv), no linearisation
+        low = np.maximum(df.r_eff - df.dist - z * sd, 0) / (df.vr + z * sv)
+    else:
+        low = np.maximum(let - z * np.sqrt(sd ** 2 + (let * sv) ** 2) / df.vr, 0)
     return np.where(df.uses_tsnr, np.minimum(low, df.tsnr), low)
 
 
@@ -156,6 +159,7 @@ def main():
     out = []
     groups = list(df.groupby(["terrain", "speed"])) + [(("all", "all"), df)]
     for bound, kw in [(f"calibrated (sigma_man = {sm:g})", dict(sigma_man=sm)),
+                      (f"non-linearised (sigma_man = {sm:g})", dict(sigma_man=sm, nonlinear=True)),
                       ("noise only (sigma_man = 0)", dict(sigma_man=0.0)),
                       ("legacy (stages 4-9)", dict(sigma_man=0.0, legacy=True))]:
         for (terr, v), g in groups:

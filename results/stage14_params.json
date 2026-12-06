@@ -1,0 +1,24 @@
+{
+  "4S-MC (seeds 100-102)": {
+    "k": 4,
+    "penalty": 2.0
+  },
+  "4S-MC (seeds 100-109)": {
+    "k": 4,
+    "penalty": 3.0
+  },
+  "4S-XL (seeds 100-102)": {
+    "penalty": 1.2
+  },
+  "4S-XL (seeds 100-109)": {
+    "penalty": 2.0
+  },
+  "Kalman three-stage (seeds 100-102)": {
+    "k": 2,
+    "penalty": 3.0
+  },
+  "Kalman three-stage (seeds 100-109)": {
+    "k": 2,
+    "penalty": 3.0
+  }
+}
