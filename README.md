@@ -134,3 +134,22 @@ Python PER curve (5 dB).
 
 The stage 10 runs took 431.7 min and the stage 11 runs 194.5 min on a desktop PC with 7 workers
 (Ubuntu 24.04 under WSL2, Python 3.12, ns-3.49). Logs: `results/stage10.log`, `results/stage11.log`.
+
+## Soft-signal comparison (stage 12)
+
+Stage 12 separates the routing signal from the estimator. It adds the miss-count rule of the
+four-state model (`Timeout + soft penalties` in the code, **4S-MC** in the paper), a Kalman three-stage
+hysteresis (after Zhang et al.), RFC 3626 hysteresis with penalties, the OLSRv2 DAT metric (RFC 7779),
+timeouts with k = 3 and 4, a tuned penalty for the cross-layer rule (**4S-XL**) and an ablation of
+4S-XL with the calibrated bound.
+
+| What | Command | Output |
+|---|---|---|
+| Python: tuning, main grid, penalty tuning, ablation | `python experiments/stage12.py` (`--quick` for a smoke test) | `results/stage12_runs.csv`, `stage12_tune_runs.csv`, `stage12_params.json` |
+| ns-3: the same baselines in the core scenarios | `python ns3/run_stage11.py --ns3 ~/ns-3-dev --part fair` | `results/ns3_stage11_runs.csv` |
+| AFAR cross-validation incl. 4S-MC and the adaptive interval | `python experiments/stage10_loto.py` | `results/stage10_loto.csv` |
+| Exploratory non-linearised lifetime bound | `python experiments/stage13_bound_check.py` | `results/stage13_bound_check.csv` |
+| Numbers of the stage-12 comparison | `python paper/stats_stage12.py` | `results/paper_numbers_stage12.txt` |
+| Check all DOIs of the bibliography against Crossref (needs internet) | `python scripts/check_refs.py` | `results/reference_check.csv` |
+
+The stage 12 Python runs took about 107 min and the ns-3 runs about 23 min with 7 workers.

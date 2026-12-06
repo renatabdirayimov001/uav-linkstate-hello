@@ -16,7 +16,7 @@ Z_EPS = 1.645          # one-sided z for epsilon = 0.05
 
 
 def let_lower_bound(dist, v_radial, r_eff, gps_sigma=3.0, dt_vel=1.0, sig_d=None, sig_v=None,
-                    z=Z_EPS):
+                    z=Z_EPS, form="linear"):
     """Kinematic residual link lifetime and its lower confidence bound (s).
 
     LET = (R_eff - d) / v_r for an opening link (v_r > 0), inf otherwise.
@@ -27,13 +27,26 @@ def let_lower_bound(dist, v_radial, r_eff, gps_sigma=3.0, dt_vel=1.0, sig_d=None
     UAVs give sig_d = sqrt(2) gps_sigma; sig_v is that of the velocity source (GNSS Doppler,
     or 2 gps_sigma / dt_vel for finite differences of positions).
     """
-    if v_radial is None or not np.isfinite(v_radial) or v_radial <= 0.05:
-        return np.inf, np.inf
-    let = max(r_eff - dist, 0.0) / v_radial
     if sig_d is None:
         sig_d = gps_sigma
     if sig_v is None:
         sig_v = np.sqrt(2.0) * gps_sigma / dt_vel
+    if form == "worst":
+        # stage 13: quantile bound without linearisation. With the distance at its lower and
+        # the average radial speed at its upper one-sided quantile, the lifetime is at least
+        # (R - d - z sig_d) / (v_r + z sig_v); finite whenever v_r + z sig_v > 0, so slowly
+        # opening and closing links near the range edge are also bounded, and the bound does
+        # not collapse to zero for 0 < v_r < z sig_v as the first-order form does.
+        if v_radial is None or not np.isfinite(v_radial):
+            return np.inf, np.inf
+        let = max(r_eff - dist, 0.0) / v_radial if v_radial > 0.05 else np.inf
+        v_hi = v_radial + z * sig_v
+        if v_hi <= 0.05:
+            return let, np.inf
+        return let, max(r_eff - dist - z * sig_d, 0.0) / v_hi
+    if v_radial is None or not np.isfinite(v_radial) or v_radial <= 0.05:
+        return np.inf, np.inf
+    let = max(r_eff - dist, 0.0) / v_radial
     sig_let = np.sqrt(sig_d ** 2 + (let * sig_v) ** 2) / v_radial
     return let, max(let - z * sig_let, 0.0)
 
@@ -51,7 +64,8 @@ class FourStateEstimator:
                  adaptive=False, slope_on_ewma=False, margin_span=None,
                  t_fixed=1.0, t_min=1.0, t_max=3.0, tau_sw=0.3, growth=1.5,
                  use=("pdr", "margin", "slope", "let"), tblk_mode="state",
-                 z=Z_EPS, early_degrade=None, window_s=None, use_tsnr=True):
+                 z=Z_EPS, early_degrade=None, window_s=None, use_tsnr=True,
+                 bound_form="linear"):
         self.p = dict(rss_th=rss_th, r_eff=r_eff, alpha=alpha, pdr_stable=pdr_stable,
                       m_enter=m_enter, m_exit=m_exit, slope_th=slope_th, horizon=horizon,
                       k_stable=k_stable, k_deg=k_deg, m_recover=m_recover,
@@ -76,6 +90,7 @@ class FourStateEstimator:
         #                 then scaled to a 1 s reference step
         #   use_tsnr      include the SNR-trend lifetime t_snr in L_low
         self.noise, self.z, self.window_s, self.use_tsnr = None, z, window_s, use_tsnr
+        self.bound_form = bound_form            # "linear" (first order) or "worst" (stage 13)
         self.early_degrade = adaptive if early_degrade is None else early_degrade
         self.t_last = None
 
@@ -110,11 +125,12 @@ class FourStateEstimator:
 
         pdr = np.mean([ok for _, ok, _ in self.hist])
         slope = self._slope()
-        if self.noise is None and self.z == Z_EPS:
+        if self.noise is None and self.z == Z_EPS and self.bound_form == "linear":
             _, let_low = let_lower_bound(dist, v_radial, p["r_eff"])
         else:
             sd, sv = self.noise if self.noise is not None else (None, None)
-            _, let_low = let_lower_bound(dist, v_radial, p["r_eff"], sig_d=sd, sig_v=sv, z=self.z)
+            _, let_low = let_lower_bound(dist, v_radial, p["r_eff"], sig_d=sd, sig_v=sv, z=self.z,
+                                         form=self.bound_form)
         t_snr = np.inf
         if self.use_tsnr and self.ewma is not None and slope < 0:
             t_snr = max(self.ewma - p["rss_th"], 0.0) / (-slope)

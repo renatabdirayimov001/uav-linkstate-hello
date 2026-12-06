@@ -1,6 +1,6 @@
 %% BioMed_Central_Bib_Style_v1.01
 
-\begin{thebibliography}{49}
+\begin{thebibliography}{51}
 % BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
 \ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
 \ifx \binits  \undefined \def \binits#1{#1}\fi
@@ -324,6 +324,178 @@ Internet Engineering Task Force
 \endbibitem
 
 %%% 17
+\bibitem[\protect\citeauthoryear{Liu et~al.}{2023}]{liu2023afrolsr}
+\begin{bchapter}
+\bauthor{\bsnm{Liu}, \binits{Q.}},
+\bauthor{\bsnm{Zhu}, \binits{X.}},
+\bauthor{\bsnm{Zhou}, \binits{C.}},
+\bauthor{\bsnm{Dong}, \binits{C.}}:
+\bctitle{Advanced fast recovery {OLSR} protocol for {UAV} swarms in the
+  presence of topological change}.
+In: \bbtitle{2023 26th International Conference on Computer Supported
+  Cooperative Work in Design (CSCWD)},
+pp. \bfpage{709}--\blpage{714}
+(\byear{2023}).
+\doiurl{10.1109/CSCWD57460.2023.10152553}
+\end{bchapter}
+\endbibitem
+
+%%% 18
+\bibitem[\protect\citeauthoryear{Zhang et~al.}{2026}]{zhang2026bvlos}
+\begin{bchapter}
+\bauthor{\bsnm{Zhang}, \binits{W.}},
+\bauthor{\bsnm{Zhang}, \binits{W.}},
+\bauthor{\bsnm{Pang}, \binits{H.}},
+\bauthor{\bsnm{Tang}, \binits{H.}}:
+\bctitle{Physical layer sensing driven routing for {UAV} {BVLOS} networks: A
+  lightweight cross-layer approach}.
+In: \bbtitle{2026 IEEE International Conference on Radio Frequency and Antenna
+  Technologies (RFAT)},
+pp. \bfpage{364}--\blpage{369}
+(\byear{2026}).
+\doiurl{10.1109/RFAT69041.2026.11634171}
+\end{bchapter}
+\endbibitem
+
+%%% 19
+\bibitem[\protect\citeauthoryear{{NASA Shuttle Radar Topography Mission
+  (SRTM)}}{2013}]{srtm2013}
+\begin{botherref}
+\oauthor{\bsnm{{NASA Shuttle Radar Topography Mission (SRTM)}}}:
+Shuttle Radar Topography Mission ({SRTM}) Global, 1 arc second.
+OpenTopography
+(2013).
+\doiurl{10.5069/G9445JDF}
+\end{botherref}
+\endbibitem
+
+%%% 20
+\bibitem[\protect\citeauthoryear{Farr et~al.}{2007}]{farr2007srtm}
+\begin{barticle}
+\bauthor{\bsnm{Farr}, \binits{T.G.}},
+\bauthor{\bsnm{Rosen}, \binits{P.A.}},
+\bauthor{\bsnm{Caro}, \binits{E.}},
+\bauthor{\bsnm{Crippen}, \binits{R.}}, \betal:
+\batitle{The {Shuttle Radar Topography Mission}}.
+\bjtitle{Reviews of Geophysics}
+\bvolume{45}(\bissue{2}),
+\bfpage{2004}
+(\byear{2007})
+\doiurl{10.1029/2005RG000183}
+\end{barticle}
+\endbibitem
+
+%%% 21
+\bibitem[\protect\citeauthoryear{{ns-3 Consortium}}{2026}]{ns3}
+\begin{botherref}
+\oauthor{\bsnm{{ns-3 Consortium}}}:
+ns-3 Network Simulator, release 3.49.
+\url{https://www.nsnam.org}
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 22
+\bibitem[\protect\citeauthoryear{Rogge and Baccelli}{2016}]{rfc7779}
+\begin{botherref}
+\oauthor{\bsnm{Rogge}, \binits{H.}},
+\oauthor{\bsnm{Baccelli}, \binits{E.}}:
+Directional airtime metric based on packet sequence numbers for optimized link
+  state routing version 2 ({OLSRv2}).
+RFC 7779,
+Internet Engineering Task Force
+(2016).
+\doiurl{10.17487/RFC7779}
+\end{botherref}
+\endbibitem
+
+%%% 23
+\bibitem[\protect\citeauthoryear{Masrur et~al.}{2025a}]{afar2023dataset}
+\begin{botherref}
+\oauthor{\bsnm{Masrur}, \binits{S.}},
+\oauthor{\bsnm{{\"O}zdemir}, \binits{{\"O}.}},
+\oauthor{\bsnm{G{\"u}rses}, \binits{A.}},
+\oauthor{\bsnm{G{\"u}ven{\c{c}}}, \binits{{\. I}.}},
+\oauthor{\bsnm{Sichitiu}, \binits{M.L.}}, et al.:
+{AERPAW} {Find-a-Rover} ({AFAR}) Challenge in {December} 2023.
+Dryad
+(2025).
+\doiurl{10.5061/dryad.18931zd4g}
+\end{botherref}
+\endbibitem
+
+%%% 24
+\bibitem[\protect\citeauthoryear{Masrur et~al.}{2025b}]{masrur2025afar}
+\begin{botherref}
+\oauthor{\bsnm{Masrur}, \binits{S.}},
+\oauthor{\bsnm{{\"O}zdemir}, \binits{{\"O}.}},
+\oauthor{\bsnm{G{\"u}rses}, \binits{A.}},
+\oauthor{\bsnm{G{\"u}ven{\c{c}}}, \binits{{\. I}.}},
+\oauthor{\bsnm{Sichitiu}, \binits{M.L.}}, et al.:
+Collection: Datasets from {AFAR} Challenge.
+arXiv preprint arXiv:2505.06823
+(2025).
+\doiurl{10.48550/arXiv.2505.06823}
+\end{botherref}
+\endbibitem
+
+%%% 25
+\bibitem[\protect\citeauthoryear{Clausen et~al.}{2011}]{rfc6130}
+\begin{botherref}
+\oauthor{\bsnm{Clausen}, \binits{T.}},
+\oauthor{\bsnm{Dearlove}, \binits{C.}},
+\oauthor{\bsnm{Dean}, \binits{J.}}:
+Mobile ad hoc network ({MANET}) neighborhood discovery protocol ({NHDP}).
+RFC 6130,
+Internet Engineering Task Force
+(2011).
+\doiurl{10.17487/RFC6130}
+\end{botherref}
+\endbibitem
+
+%%% 26
+\bibitem[\protect\citeauthoryear{Chroboczek and Schinazi}{2021}]{rfc8966}
+\begin{botherref}
+\oauthor{\bsnm{Chroboczek}, \binits{J.}},
+\oauthor{\bsnm{Schinazi}, \binits{D.}}:
+The {Babel} routing protocol.
+RFC 8966,
+Internet Engineering Task Force
+(2021).
+\doiurl{10.17487/RFC8966}
+\end{botherref}
+\endbibitem
+
+%%% 27
+\bibitem[\protect\citeauthoryear{Katz and Ward}{2010}]{rfc5880}
+\begin{botherref}
+\oauthor{\bsnm{Katz}, \binits{D.}},
+\oauthor{\bsnm{Ward}, \binits{D.}}:
+Bidirectional forwarding detection ({BFD}).
+RFC 5880,
+Internet Engineering Task Force
+(2010).
+\doiurl{10.17487/RFC5880}
+\end{botherref}
+\endbibitem
+
+%%% 28
+\bibitem[\protect\citeauthoryear{Levis et~al.}{2011}]{rfc6206}
+\begin{botherref}
+\oauthor{\bsnm{Levis}, \binits{P.}},
+\oauthor{\bsnm{Clausen}, \binits{T.}},
+\oauthor{\bsnm{Hui}, \binits{J.}},
+\oauthor{\bsnm{Gnawali}, \binits{O.}},
+\oauthor{\bsnm{Ko}, \binits{J.}}:
+The {Trickle} algorithm.
+RFC 6206,
+Internet Engineering Task Force
+(2011).
+\doiurl{10.17487/RFC6206}
+\end{botherref}
+\endbibitem
+
+%%% 29
 \bibitem[\protect\citeauthoryear{Woo et~al.}{2003}]{woo2003taming}
 \begin{bchapter}
 \bauthor{\bsnm{Woo}, \binits{A.}},
@@ -340,7 +512,7 @@ pp. \bfpage{14}--\blpage{27}.
 \end{bchapter}
 \endbibitem
 
-%%% 18
+%%% 30
 \bibitem[\protect\citeauthoryear{Baccour et~al.}{2012}]{baccour2012lqe}
 \begin{barticle}
 \bauthor{\bsnm{Baccour}, \binits{N.}},
@@ -353,137 +525,13 @@ pp. \bfpage{14}--\blpage{27}.
 \batitle{Radio link quality estimation in wireless sensor networks: A survey}.
 \bjtitle{ACM Transactions on Sensor Networks}
 \bvolume{8}(\bissue{4}),
-\bfpage{34}--\blpage{13433}
+\bfpage{34}
 (\byear{2012})
 \doiurl{10.1145/2240116.2240123}
 \end{barticle}
 \endbibitem
 
-%%% 19
-\bibitem[\protect\citeauthoryear{Masrur et~al.}{2025a}]{afar2023dataset}
-\begin{botherref}
-\oauthor{\bsnm{Masrur}, \binits{S.}},
-\oauthor{\bsnm{{\"O}zdemir}, \binits{{\"O}.}},
-\oauthor{\bsnm{G{\"u}rses}, \binits{A.}},
-\oauthor{\bsnm{G{\"u}ven{\c{c}}}, \binits{{\. I}.}},
-\oauthor{\bsnm{Sichitiu}, \binits{M.L.}}, et al.:
-{AERPAW} {Find-a-Rover} ({AFAR}) Challenge in {December} 2023.
-Dryad
-(2025).
-\doiurl{10.5061/dryad.18931zd4g}
-\end{botherref}
-\endbibitem
-
-%%% 20
-\bibitem[\protect\citeauthoryear{Masrur et~al.}{2025b}]{masrur2025afar}
-\begin{botherref}
-\oauthor{\bsnm{Masrur}, \binits{S.}},
-\oauthor{\bsnm{{\"O}zdemir}, \binits{{\"O}.}},
-\oauthor{\bsnm{G{\"u}rses}, \binits{A.}},
-\oauthor{\bsnm{G{\"u}ven{\c{c}}}, \binits{{\. I}.}},
-\oauthor{\bsnm{Sichitiu}, \binits{M.L.}}, et al.:
-Collection: Datasets from {AFAR} Challenge.
-arXiv preprint arXiv:2505.06823
-(2025).
-\doiurl{10.48550/arXiv.2505.06823}
-\end{botherref}
-\endbibitem
-
-%%% 21
-\bibitem[\protect\citeauthoryear{{NASA Shuttle Radar Topography Mission
-  (SRTM)}}{2013}]{srtm2013}
-\begin{botherref}
-\oauthor{\bsnm{{NASA Shuttle Radar Topography Mission (SRTM)}}}:
-Shuttle Radar Topography Mission ({SRTM}) Global, 1 arc second.
-OpenTopography
-(2013).
-\doiurl{10.5069/G9445JDF}
-\end{botherref}
-\endbibitem
-
-%%% 22
-\bibitem[\protect\citeauthoryear{Farr et~al.}{2007}]{farr2007srtm}
-\begin{barticle}
-\bauthor{\bsnm{Farr}, \binits{T.G.}},
-\bauthor{\bsnm{Rosen}, \binits{P.A.}},
-\bauthor{\bsnm{Caro}, \binits{E.}},
-\bauthor{\bsnm{Crippen}, \binits{R.}}, \betal:
-\batitle{The {Shuttle Radar Topography Mission}}.
-\bjtitle{Reviews of Geophysics}
-\bvolume{45}(\bissue{2}),
-\bfpage{2004}
-(\byear{2007})
-\doiurl{10.1029/2005RG000183}
-\end{barticle}
-\endbibitem
-
-%%% 23
-\bibitem[\protect\citeauthoryear{{ns-3 Consortium}}{2026}]{ns3}
-\begin{botherref}
-\oauthor{\bsnm{{ns-3 Consortium}}}:
-ns-3 Network Simulator, release 3.49.
-\url{https://www.nsnam.org}
-(2026)
-\end{botherref}
-\endbibitem
-
-%%% 24
-\bibitem[\protect\citeauthoryear{Clausen et~al.}{2011}]{rfc6130}
-\begin{botherref}
-\oauthor{\bsnm{Clausen}, \binits{T.}},
-\oauthor{\bsnm{Dearlove}, \binits{C.}},
-\oauthor{\bsnm{Dean}, \binits{J.}}:
-Mobile ad hoc network ({MANET}) neighborhood discovery protocol ({NHDP}).
-RFC 6130,
-Internet Engineering Task Force
-(2011).
-\doiurl{10.17487/RFC6130}
-\end{botherref}
-\endbibitem
-
-%%% 25
-\bibitem[\protect\citeauthoryear{Chroboczek and Schinazi}{2021}]{rfc8966}
-\begin{botherref}
-\oauthor{\bsnm{Chroboczek}, \binits{J.}},
-\oauthor{\bsnm{Schinazi}, \binits{D.}}:
-The {Babel} routing protocol.
-RFC 8966,
-Internet Engineering Task Force
-(2021).
-\doiurl{10.17487/RFC8966}
-\end{botherref}
-\endbibitem
-
-%%% 26
-\bibitem[\protect\citeauthoryear{Katz and Ward}{2010}]{rfc5880}
-\begin{botherref}
-\oauthor{\bsnm{Katz}, \binits{D.}},
-\oauthor{\bsnm{Ward}, \binits{D.}}:
-Bidirectional forwarding detection ({BFD}).
-RFC 5880,
-Internet Engineering Task Force
-(2010).
-\doiurl{10.17487/RFC5880}
-\end{botherref}
-\endbibitem
-
-%%% 27
-\bibitem[\protect\citeauthoryear{Levis et~al.}{2011}]{rfc6206}
-\begin{botherref}
-\oauthor{\bsnm{Levis}, \binits{P.}},
-\oauthor{\bsnm{Clausen}, \binits{T.}},
-\oauthor{\bsnm{Hui}, \binits{J.}},
-\oauthor{\bsnm{Gnawali}, \binits{O.}},
-\oauthor{\bsnm{Ko}, \binits{J.}}:
-The {Trickle} algorithm.
-RFC 6206,
-Internet Engineering Task Force
-(2011).
-\doiurl{10.17487/RFC6206}
-\end{botherref}
-\endbibitem
-
-%%% 28
+%%% 31
 \bibitem[\protect\citeauthoryear{Hosseinzadeh
   et~al.}{2024}]{hosseinzadeh2024sfaolsr}
 \begin{barticle}
@@ -506,7 +554,7 @@ Internet Engineering Task Force
 \end{barticle}
 \endbibitem
 
-%%% 29
+%%% 32
 \bibitem[\protect\citeauthoryear{Wu and Kim}{2026}]{wu2026smakf}
 \begin{barticle}
 \bauthor{\bsnm{Wu}, \binits{Y.}},
@@ -522,7 +570,7 @@ Internet Engineering Task Force
 \end{barticle}
 \endbibitem
 
-%%% 30
+%%% 33
 \bibitem[\protect\citeauthoryear{Huang et~al.}{2026}]{huang2026frolsr}
 \begin{barticle}
 \bauthor{\bsnm{Huang}, \binits{C.}},
@@ -540,7 +588,7 @@ Internet Engineering Task Force
 \end{barticle}
 \endbibitem
 
-%%% 31
+%%% 34
 \bibitem[\protect\citeauthoryear{Gangopadhyay and
   Jain}{2023}]{gangopadhyay2023pmolsr}
 \begin{barticle}
@@ -556,7 +604,7 @@ Internet Engineering Task Force
 \end{barticle}
 \endbibitem
 
-%%% 32
+%%% 35
 \bibitem[\protect\citeauthoryear{Rahmani et~al.}{2022}]{rahmani2022olsrplus}
 \begin{barticle}
 \bauthor{\bsnm{Rahmani}, \binits{A.M.}},
@@ -578,7 +626,7 @@ Internet Engineering Task Force
 \end{barticle}
 \endbibitem
 
-%%% 33
+%%% 36
 \bibitem[\protect\citeauthoryear{Song et~al.}{2025}]{song2025rstrs}
 \begin{barticle}
 \bauthor{\bsnm{Song}, \binits{B.}},
@@ -599,7 +647,7 @@ Internet Engineering Task Force
 \end{barticle}
 \endbibitem
 
-%%% 34
+%%% 37
 \bibitem[\protect\citeauthoryear{Wang et~al.}{2025}]{wang2025ant}
 \begin{barticle}
 \bauthor{\bsnm{Wang}, \binits{C.-M.}},
@@ -617,7 +665,7 @@ Internet Engineering Task Force
 \end{barticle}
 \endbibitem
 
-%%% 35
+%%% 38
 \bibitem[\protect\citeauthoryear{Ye et~al.}{2027}]{ye2027dalsp}
 \begin{barticle}
 \bauthor{\bsnm{Ye}, \binits{T.}},
@@ -633,7 +681,7 @@ Internet Engineering Task Force
 \end{barticle}
 \endbibitem
 
-%%% 36
+%%% 39
 \bibitem[\protect\citeauthoryear{Deng et~al.}{2026}]{deng2026eret}
 \begin{barticle}
 \bauthor{\bsnm{Deng}, \binits{L.}},
@@ -653,7 +701,7 @@ Internet Engineering Task Force
 \end{barticle}
 \endbibitem
 
-%%% 37
+%%% 40
 \bibitem[\protect\citeauthoryear{Tho et~al.}{2025}]{tho2025gpsrcb}
 \begin{barticle}
 \bauthor{\bsnm{Tho}, \binits{M.C.}},
@@ -669,7 +717,7 @@ Internet Engineering Task Force
 \end{barticle}
 \endbibitem
 
-%%% 38
+%%% 41
 \bibitem[\protect\citeauthoryear{Sun et~al.}{2025}]{sun2025hqa}
 \begin{barticle}
 \bauthor{\bsnm{Sun}, \binits{C.}},
@@ -686,24 +734,7 @@ Internet Engineering Task Force
 \end{barticle}
 \endbibitem
 
-%%% 39
-\bibitem[\protect\citeauthoryear{Zhang et~al.}{2026}]{zhang2026bvlos}
-\begin{bchapter}
-\bauthor{\bsnm{Zhang}, \binits{W.}},
-\bauthor{\bsnm{Zhang}, \binits{W.}},
-\bauthor{\bsnm{Pang}, \binits{H.}},
-\bauthor{\bsnm{Tang}, \binits{H.}}:
-\bctitle{Physical layer sensing driven routing for {UAV} {BVLOS} networks: A
-  lightweight cross-layer approach}.
-In: \bbtitle{2026 IEEE International Conference on Radio Frequency and Antenna
-  Technologies (RFAT)},
-pp. \bfpage{364}--\blpage{369}
-(\byear{2026}).
-\doiurl{10.1109/RFAT69041.2026.11634171}
-\end{bchapter}
-\endbibitem
-
-%%% 40
+%%% 42
 \bibitem[\protect\citeauthoryear{Chong et~al.}{2025}]{chong2025psif}
 \begin{barticle}
 \bauthor{\bsnm{Chong}, \binits{J.}},
@@ -719,7 +750,7 @@ pp. \bfpage{364}--\blpage{369}
 \end{barticle}
 \endbibitem
 
-%%% 41
+%%% 43
 \bibitem[\protect\citeauthoryear{Priyadarshini and
   Kumar}{2026}]{priyadarshini2026rnngan}
 \begin{barticle}
@@ -735,7 +766,7 @@ pp. \bfpage{364}--\blpage{369}
 \end{barticle}
 \endbibitem
 
-%%% 42
+%%% 44
 \bibitem[\protect\citeauthoryear{Turki and Takanobu}{2025}]{turki2025sarnet}
 \begin{bchapter}
 \bauthor{\bsnm{Turki}, \binits{H.E.}},
@@ -749,7 +780,7 @@ In: \bbtitle{2025 IEEE International Symposium on Multi-Robot and Multi-Agent
 \end{bchapter}
 \endbibitem
 
-%%% 43
+%%% 45
 \bibitem[\protect\citeauthoryear{De~Couto et~al.}{2003}]{decouto2003etx}
 \begin{bchapter}
 \bauthor{\bsnm{De~Couto}, \binits{D.S.J.}},
@@ -765,7 +796,7 @@ pp. \bfpage{134}--\blpage{146}
 \end{bchapter}
 \endbibitem
 
-%%% 44
+%%% 46
 \bibitem[\protect\citeauthoryear{Gudmundson}{1991}]{gudmundson1991}
 \begin{barticle}
 \bauthor{\bsnm{Gudmundson}, \binits{M.}}:
@@ -778,7 +809,7 @@ pp. \bfpage{134}--\blpage{146}
 \end{barticle}
 \endbibitem
 
-%%% 45
+%%% 47
 \bibitem[\protect\citeauthoryear{{ITU-R}}{2019}]{itur526}
 \begin{botherref}
 \oauthor{\bsnm{{ITU-R}}}:
@@ -789,7 +820,7 @@ International Telecommunication Union, Geneva
 \end{botherref}
 \endbibitem
 
-%%% 46
+%%% 48
 \bibitem[\protect\citeauthoryear{Hong et~al.}{1999}]{hong1999rpgm}
 \begin{bchapter}
 \bauthor{\bsnm{Hong}, \binits{X.}},
@@ -807,7 +838,7 @@ pp. \bfpage{53}--\blpage{60}.
 \end{bchapter}
 \endbibitem
 
-%%% 47
+%%% 49
 \bibitem[\protect\citeauthoryear{Su et~al.}{2001}]{su2001mobility}
 \begin{barticle}
 \bauthor{\bsnm{Su}, \binits{W.}},
@@ -822,7 +853,7 @@ pp. \bfpage{53}--\blpage{60}.
 \end{barticle}
 \endbibitem
 
-%%% 48
+%%% 50
 \bibitem[\protect\citeauthoryear{Wilcoxon}{1945}]{wilcoxon1945}
 \begin{barticle}
 \bauthor{\bsnm{Wilcoxon}, \binits{F.}}:
@@ -835,7 +866,7 @@ pp. \bfpage{53}--\blpage{60}.
 \end{barticle}
 \endbibitem
 
-%%% 49
+%%% 51
 \bibitem[\protect\citeauthoryear{Holm}{1979}]{holm1979}
 \begin{barticle}
 \bauthor{\bsnm{Holm}, \binits{S.}}:

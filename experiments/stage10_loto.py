@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage3_real_traces as S  # noqa: E402
 from stage3_tune import GRID  # noqa: E402
 from stage10_traces import flight_rows  # noqa: E402
-from estimator.link_state import (FourStateEstimator, Rfc3626HysteresisEstimator,  # noqa: E402
+from estimator.link_state import (TimeoutSoftEstimator, FourStateEstimator, Rfc3626HysteresisEstimator,  # noqa: E402
                                   TimeoutEstimator)
 
 
@@ -73,9 +73,8 @@ def main():
         prm = sel[0]
         print(f"held-out team {held}: selected {prm} (wrongly-down limit "
               f"{'met' if best else 'dropped'})", flush=True)
-        prm_eq = (best_eq or sel)[0]
-        print(f"   wrongly-down matched selection: {prm_eq} "
-              f"({'feasible' if best_eq else 'infeasible, main selection used'})", flush=True)
+        print(f"   wrongly-down matched selection (no more wrongly-down time than k = 3): "
+              f"{'feasible: ' + str(best_eq[0]) if best_eq else 'infeasible'}", flush=True)
         meths = {
             "Timeout k=2": lambda: TimeoutEstimator(2, 1.0),
             "Timeout k=3": lambda: TimeoutEstimator(3, 1.0),
@@ -83,8 +82,7 @@ def main():
             "RFC 3626 hysteresis": lambda: Rfc3626HysteresisEstimator(t_fixed=1.0),
             "Proposed, T=1 s": lambda: FourStateEstimator(th, r, t_fixed=1.0, **prm),
             "Proposed, adaptive": lambda: FourStateEstimator(th, r, adaptive=True, **prm),
-            "Proposed, T=1 s, wrongly-down matched":
-                lambda: FourStateEstimator(th, r, t_fixed=1.0, **prm_eq),
+            "Four-state, miss-count (k=4)": lambda: TimeoutSoftEstimator(4, 1.0),
         }
         for k in test:
             for name, mk in meths.items():
@@ -110,7 +108,7 @@ def main():
         wrong_pct=(x.wrong_pct * x.dur).sum() / x.dur.sum())))
     print(agg.round(3).to_string())
     ref = df[df.method == "Timeout k=3"].set_index("flight")
-    for m in ("Proposed, T=1 s", "Proposed, T=1 s, wrongly-down matched", "Proposed, adaptive",
+    for m in ("Proposed, T=1 s", "Four-state, miss-count (k=4)", "Proposed, adaptive",
               "RFC 3626 hysteresis", "Timeout k=2"):
         x = df[df.method == m].set_index("flight").loc[ref.index]
         print(f"{m} vs k=3: FA lower in {(x.fa_per_min < ref.fa_per_min).sum()}/{len(x)} flights, "

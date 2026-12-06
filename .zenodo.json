@@ -1,7 +1,7 @@
 {
-  "title": "uav-linkstate-hello: four-state link estimation and lifetime-bounded HELLO interval for UAV swarms (code, ns-3 program and results)",
+  "title": "uav-linkstate-hello: four-state soft link signalling and lifetime-bounded HELLO interval for UAV swarms (code, ns-3 program and results)",
   "upload_type": "software",
-  "description": "Python FANET simulator, ns-3.49 program, analysis scripts and all simulation outputs for the paper 'Hysteretic Four-State Link Estimation with a Lifetime-Bounded HELLO Interval for Link-State Routing in UAV Swarms'. Version 2.0.0 (extended experiments): 11,140 Python runs (stage 10), 4,640 ns-3 runs (stage 11), AFAR re-evaluation with break-onset accounting and leave-one-team-out cross-validation, calibrated lifetime bound with coverage. Every number of the paper is reproduced by paper/stats_v2.py; figures by paper/figures/make_figures_v2.py.",
+  "description": "Python FANET simulator, ns-3.49 program, analysis scripts and all simulation outputs for the paper 'Four-State Soft Link Signalling with a Lifetime-Bounded HELLO Interval for Link-State Routing in UAV Swarms'. Version 2.1.0: adds the soft-signal comparison (stage 12): the miss-count rule of the four-state model (4S-MC), Kalman three-stage hysteresis, RFC 3626 hysteresis with penalties, the OLSRv2 DAT metric, oracle-k timeouts, penalty tuning and an ablation of the cross-layer rule (4S-XL) with the calibrated bound; 13,380 Python runs, 5,440 ns-3 runs, AFAR leave-one-team-out cross-validation. Numbers: paper/stats_v2.py and paper/stats_stage12.py; figures: paper/figures/make_figures_v2.py.",
   "creators": [
     {
       "name": "Abdirayimov, Renat",
@@ -24,5 +24,5 @@
       "scheme": "doi"
     }
   ],
-  "version": "2.0.0"
+  "version": "2.1.0"
 }

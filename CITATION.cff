@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this software or data, please cite it as below."
-title: "uav-linkstate-hello: four-state link estimation and lifetime-bounded HELLO interval for UAV swarms (code, ns-3 program and results)"
+title: "uav-linkstate-hello: four-state soft link signalling and lifetime-bounded HELLO interval for UAV swarms (code, ns-3 program and results)"
 authors:
   - family-names: Abdirayimov
     given-names: Renat
     affiliation: "Department of Infocommunication, Tashkent University of Information Technologies named after Muhammad al-Khwarizmi"
     email: r.abdirayimov@tuit.uz
-version: "2.0.0"
-date-released: "2026-12-05"
+version: "2.1.0"
+date-released: "2026-12-06"
 license: MIT
 repository-code: "https://github.com/renatabdirayimov001/uav-linkstate-hello"
 keywords: [UAV swarm, FANET, link-state routing, HELLO interval, link quality estimation, ns-3]

@@ -24,11 +24,13 @@ from stats_v2 import curve_gaps  # noqa: E402
 
 SHORT = {"EE-Hello": "EE-Hello", "OLSR (HELLO 2 s)": "OLSR 2 s", "OLSR-SLD": "OLSR-SLD",
          "LET-CDF": "LET-CDF", "Fixed HELLO 1 s": "Fixed 1 s", "RFC 3626 hysteresis": "RFC 3626 hyst.",
-         "Prediction-error (SFA-OLSR)": "SFA-OLSR style", "Fuzzy beacon (ABNT)": "ABNT style"}
+         "Prediction-error (SFA-OLSR)": "SFA-OLSR style", "Fuzzy beacon (ABNT)": "ABNT style",
+         "Kalman three-stage": "Kalman 3-stage", "Timeout + soft penalties": "4S-MC"}
 BMARK = {"EE-Hello": ("v", "#9a9a9a"), "OLSR (HELLO 2 s)": ("^", "#9a9a9a"), "OLSR-SLD": ("D", "#5f5f5f"),
          "LET-CDF": ("P", "#9a9a9a"), "Fixed HELLO 1 s": ("X", "#3d3d3d"),
          "RFC 3626 hysteresis": ("*", "#7a2f8f"),
-         "Prediction-error (SFA-OLSR)": ("<", "#c46b2b"), "Fuzzy beacon (ABNT)": (">", "#8a4a1c")}
+         "Prediction-error (SFA-OLSR)": ("<", "#c46b2b"), "Fuzzy beacon (ABNT)": (">", "#8a4a1c"),
+         "Kalman three-stage": ("h", "#2a7f62"), "Timeout + soft penalties": ("o", "#c0392b")}
 ED = [f"Proposed (fixed T = {t} s, early degrade)" for t in ("1", "1.5", "2", "2.5", "3")]
 
 
@@ -37,7 +39,7 @@ def panel(ax, g, adapt, title):
     f = m.loc[[x for x in ED if x in m.index]].sort_values("h")
     ax.plot(f.h, 100 * f.pdr, "-", color=BLUE, lw=1.2, alpha=0.55, zorder=2)
     ax.errorbar(f.h, 100 * f.pdr, yerr=100 * f.e, fmt="o", ms=4, color="white", mec=BLUE, mew=1.1,
-                ecolor=BLUE, elinewidth=0.8, zorder=3, label="Proposed estimator, fixed T")
+                ecolor=BLUE, elinewidth=0.8, zorder=3, label="4S-XL, fixed T")
     for meth, r in f.iterrows():
         lab = meth.split("= ")[1].split(",")[0]
         ax.annotate(lab, (r.h, 100 * r.pdr), xytext=(0, -11) if lab == "1 s" else (4, -9),
@@ -45,22 +47,25 @@ def panel(ax, g, adapt, title):
                     ha="center" if lab == "1 s" else "left")
     r = m.loc[adapt]
     ax.errorbar(r.h, 100 * r.pdr, yerr=100 * r.e, fmt="s", ms=6.5, color=BLUE, mec="white", mew=0.8,
-                elinewidth=1, zorder=4, label="Proposed, adaptive T")
+                elinewidth=1, zorder=4, label="4S-XL, adaptive T")
     for meth, (mk, col) in BMARK.items():
         if meth not in m.index:
             continue
         r = m.loc[meth]
-        ax.errorbar(r.h, 100 * r.pdr, yerr=100 * r.e, fmt=mk, ms=6 if mk == "*" else 5, color=col,
+        ax.errorbar(r.h, 100 * r.pdr, yerr=100 * r.e, fmt=mk, ms=6 if mk in "*o" else 5, color=col,
                     mec="white", mew=0.6, elinewidth=0.9, ecolor="#b0b0b0", zorder=2, label=SHORT[meth])
     ax.set_title(title, loc="left", color=INK)
     ax.set_xlabel("HELLO overhead (bytes/s per node)")
 
 
 def fig_pareto(d, n3):
+    s12 = "results/stage12_runs.csv"
+    if os.path.exists(s12):
+        d = pd.concat([d, pd.read_csv(s12).query("part == 'main'")])
     m = d[(d.part == "main") & d.speed.isin([10, 20])]
     py = pd.concat([m, d[d.part == "sweep"]])
     py = py[py.method.isin(ED + list(BMARK) + ["Proposed (adaptive T, own interval)"])]
-    c = n3[n3.part == "core"]
+    c = n3[n3.part.isin(["core", "fair"])]
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 3.1))
     A = "Proposed (adaptive T, own interval)"
     panel(axes[0], py[py.terrain == "flat"], A, "(a) Python, flat")
@@ -73,7 +78,7 @@ def fig_pareto(d, n3):
         if ll not in lab:
             h.append(hh)
             lab.append(ll)
-    fig.legend(h, lab, loc="lower center", ncol=5, fontsize=6.5, bbox_to_anchor=(0.5, -0.03),
+    fig.legend(h, lab, loc="lower center", ncol=6, fontsize=6.5, bbox_to_anchor=(0.5, -0.03),
                handletextpad=0.3, columnspacing=1.1)
     fig.tight_layout(w_pad=1.0, rect=(0, 0.13, 1, 1))
     fig.savefig(f"{OUT}/fig_pareto.pdf")
@@ -99,7 +104,7 @@ def fig_gaps(d, n3):
     n3["scen"] = n3.terrain + "_" + n3.n_uav.astype(str) + "_" + n3.speed.astype(str)
     K3 = ["scen", "seed", "mobility", "status_rate", "n_sources"]
     ED3 = [x for x in ED if "2.5" not in x]
-    c = n3[n3.part == "core"]
+    c = n3[n3.part.isin(["core", "fair"])]
     for lab, sub in [("ns-3, flat", c[c.terrain == "flat"]), ("ns-3, mountain", c[c.terrain == "mountain"]),
                      ("ns-3, mountain,\noracle misses", n3[n3.part == "oracle"]),
                      ("ns-3, 8 sources,\n4-16 pkt/s", n3[n3.part == "load"]),

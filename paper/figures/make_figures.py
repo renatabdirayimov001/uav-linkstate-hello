@@ -144,19 +144,21 @@ def fig_heatmap(d, ns):
 
 
 def fig_trace():
-    from estimator.link_state import FourStateEstimator, TimeoutEstimator, BROKEN, DEGRADING, RECOVERING, STABLE
+    from estimator.link_state import (FourStateEstimator, TimeoutEstimator, TimeoutSoftEstimator, BROKEN,
+                                      DEGRADING, RECOVERING, STABLE)
     from experiments.stage3_real_traces import eval_window, run_flight
     cfg = json.load(open("results/stage3_best_params.json"))
     data = pd.read_csv("data/processed/afar.csv")
     g = eval_window(data[(data.team == 301) & (data["loc"] == 2)])
     t0 = g.time.iloc[0]
     logs = {"Timeout (k = 3)": run_flight(g, TimeoutEstimator(k=3, t_fixed=1.0)),
-            "Proposed, T = 1 s": run_flight(g, FourStateEstimator(cfg["rss_th"], cfg["r_eff"], t_fixed=1.0, **cfg["proposed"]))}
+            "4S-MC": run_flight(g, TimeoutSoftEstimator(4, 1.0)),
+            "4S-XL, T = 1 s": run_flight(g, FourStateEstimator(cfg["rss_th"], cfg["r_eff"], t_fixed=1.0, **cfg["proposed"]))}
     win = (95, 300)
     sel = (g.time - t0 >= win[0]) & (g.time - t0 <= win[1])
     gg = g[sel]
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(7.0, 3.1), sharex=True,
-                                 gridspec_kw=dict(height_ratios=[2.2, 1.2], hspace=0.12))
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(7.0, 3.4), sharex=True,
+                                 gridspec_kw=dict(height_ratios=[2.2, 1.5], hspace=0.12))
     tt = gg.time - t0
     a1.plot(tt[gg.valid], gg.p_dbm[gg.valid], ".", ms=1.2, color=BLUE, alpha=0.5, rasterized=True)
     from experiments.stage3_real_traces import runs as _runs
@@ -166,14 +168,14 @@ def fig_trace():
     a1.axhline(cfg["rss_th"], color=INK2, lw=0.8, ls="--")
     a1.text(win[0] + 2, cfg["rss_th"] + 1.0, "decoding threshold", fontsize=6.5, color=INK2)
     a1.set_ylabel("RSS (dB)")
-    a1.set_title("Held-out AFAR flight 301-2: received samples (dots) and true breaks (shaded, $\\geq$ 4 s)", loc="left", color=INK)
+    a1.set_title("AFAR flight 301-2: received samples (dots) and true breaks (shaded, $\\geq$ 4 s)", loc="left", color=INK)
     col = {STABLE: "#2a9d3c", DEGRADING: "#f2a600", RECOVERING: "#ee7fac", BROKEN: "#d6342f"}
     for k, (name, log) in enumerate(logs.items()):
         lt = log.t.values - t0
         for i in range(len(lt) - 1):
             if win[0] <= lt[i] <= win[1]:
                 a2.barh(k, lt[i + 1] - lt[i], left=lt[i], height=0.6, color=col[log.state.iloc[i]], lw=0)
-    a2.set_yticks([0, 1], list(logs))
+    a2.set_yticks(list(range(len(logs))), list(logs))
     a2.grid(False)
     a2.set_xlabel("Time (s)")
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in col.values()]

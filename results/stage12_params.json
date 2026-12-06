@@ -1,0 +1,20 @@
+{
+  "Kalman three-stage": {
+    "k": 2,
+    "penalty": 3.0
+  },
+  "NHDP + DAT metric": {
+    "k": 2
+  },
+  "Proposed (fixed T = 1 s)": {
+    "penalty": 1.2
+  },
+  "RFC 3626 + soft penalties": {
+    "penalty": 1.5,
+    "scaling": 0.5
+  },
+  "Timeout + soft penalties": {
+    "k": 4,
+    "penalty": 2.0
+  }
+}
