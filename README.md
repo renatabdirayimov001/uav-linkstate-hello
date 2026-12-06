@@ -153,3 +153,12 @@ timeouts with k = 3 and 4, a tuned penalty for the cross-layer rule (**4S-XL**) 
 | Check all DOIs of the bibliography against Crossref (needs internet) | `python scripts/check_refs.py` | `results/reference_check.csv` |
 
 The stage 12 Python runs took about 107 min and the ns-3 runs about 23 min with 7 workers.
+
+## Pre-submission checks (stage 14)
+
+`python experiments/stage14.py` re-tunes the soft-signal methods on ten training seeds, ablates 4S-MC,
+runs 4S-MC in the stress / air-to-air / group-mobility scenarios, evaluates the non-linearised lifetime
+bound on the 120-scenario grid and runs the main grid with the ten-seed selections (`--part final`);
+`python ns3/run_stage11.py --ns3 ~/ns-3-dev --part final` does the same in ns-3. Outputs:
+`results/stage14_runs.csv`, `stage14_tune_runs.csv`, `stage14_params.json`, `stage14_coverage_flat_nl.csv`.
+`python paper/stats_stage12.py` reports the main comparison with the ten-seed selections.

@@ -13,8 +13,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 OUT = "results/paper_numbers_stage12.txt"
 K = ["n_uav", "speed", "terrain", "seed"]
-MC, XL, XLA = "Timeout + soft penalties", "Proposed (fixed T = 1 s)", "Proposed (adaptive T)"
-COLS = ["pdr", "hello_Bps_per_node", "control_Bps_per_node", "outage_%", "detect_censored_s",
+# main results use the ten-seed tuning selections (stage 14): 4S-MC k = 4, penalty 3; 4S-XL penalty 2
+MC, XL, XLA = "4S-MC", "4S-XL, T = 1 s", "4S-XL, adaptive (local)"
+REN_PY = {"4S-MC (10-seed tuning: k = 4, penalty 3)": MC,
+          "4S-XL, T = 1 s (10-seed tuning: penalty 2)": XL,
+          "4S-XL, adaptive (10-seed tuning: penalty 2)": XLA,
+          "Timeout + soft penalties": "4S-MC (k = 4, penalty 2)",
+          "Proposed (fixed T = 1 s)": "4S-XL, T = 1 s (penalty 1.5)",
+          "Proposed (adaptive T, own interval)": "4S-XL, adaptive local (penalty 1.5)"}
+REN_N3 = {("final", "Timeout + soft penalties"): MC,
+          ("final", "Proposed (fixed T = 1 s), penalty 2"): XL,
+          ("final", "Proposed (adaptive T), penalty 2"): "4S-XL, adaptive",
+          ("fair", "Timeout + soft penalties"): "4S-MC (k = 4, penalty 2)",
+          ("core", "Proposed (fixed T = 1 s)"): "4S-XL, T = 1 s (penalty 1.5)"}
+COLS = ["pdr", "route_change_%", "hello_Bps_per_node", "control_Bps_per_node", "outage_%", "detect_censored_s",
         "false_down_%", "missed_down_%", "delay_p95_ms"]
 rng = np.random.default_rng(12)
 lines = []
@@ -52,7 +64,8 @@ def block(d, title, levels):
     for a, b in [(MC, "Fixed HELLO 1 s"), (MC, XL), ("Kalman three-stage", "Fixed HELLO 1 s"),
                  (XL, "Fixed HELLO 1 s"), (MC, "Kalman three-stage"), (XL, "Kalman three-stage"),
                  (XL, "RFC 3626 hysteresis"), (MC, "RFC 3626 hysteresis"), ("NHDP + DAT metric", "Fixed HELLO 1 s"),
-                 ("RFC 3626 + soft penalties", "RFC 3626 hysteresis")]:
+                 ("RFC 3626 + soft penalties", "RFC 3626 hysteresis"),
+                 (MC, "4S-MC (k = 4, penalty 2)"), (XL, "4S-XL, T = 1 s (penalty 1.5)")]:
         if a in P and b in P:
             paired(P, a, b, levels)
     out("Link-state metrics, XL minus MC:")
@@ -71,10 +84,13 @@ def block(d, title, levels):
 def main():
     a = pd.read_csv("results/stage10_runs.csv")
     b = pd.read_csv("results/stage12_runs.csv")
-    py = pd.concat([a[a.part == "main"], b[b.part.isin(["main", "pen"])]])
+    c = pd.read_csv("results/stage14_runs.csv")
+    py = pd.concat([a[a.part == "main"], b[b.part.isin(["main", "pen"])], c[c.part == "final"]])
+    py["method"] = py.method.replace(REN_PY)
     block(py, "Python main grid (180 scenarios)", ["n_uav", "speed", "terrain"])
     n3 = pd.read_csv("results/ns3_stage11_runs.csv")
-    n3 = n3[n3.part.isin(["core", "fair"])]
+    n3 = n3[n3.part.isin(["core", "fair", "final"])].copy()
+    n3["method"] = [REN_N3.get((p, m), m) for p, m in zip(n3.part, n3.method)]
     block(n3, "ns-3 core (8 scenarios x 20 seeds)", ["n_uav", "speed", "terrain"])
 
     out("\n=== Ablation with calibrated bound (80 paired runs)")
