@@ -1,7 +1,7 @@
 {
-  "title": "uav-linkstate-hello: four-state soft link signalling and lifetime-bounded HELLO interval for UAV swarms (code, ns-3 program and results)",
+  "title": "uav-linkstate-hello: four-state soft link signalling for link-state routing in UAV swarms (code, ns-3 program and results)",
   "upload_type": "software",
-  "description": "Python FANET simulator, ns-3.49 program, analysis scripts and all simulation outputs for the paper 'Four-State Soft Link Signalling with a Lifetime-Bounded HELLO Interval for Link-State Routing in UAV Swarms'. Version 2.1.0: adds the soft-signal comparison (stage 12): the miss-count rule of the four-state model (4S-MC), Kalman three-stage hysteresis, RFC 3626 hysteresis with penalties, the OLSRv2 DAT metric, oracle-k timeouts, penalty tuning and an ablation of the cross-layer rule (4S-XL) with the calibrated bound; 13,380 Python runs, 5,440 ns-3 runs, AFAR leave-one-team-out cross-validation. Numbers: paper/stats_v2.py and paper/stats_stage12.py; figures: paper/figures/make_figures_v2.py.",
+  "description": "Python FANET simulator, ns-3.49 program, analysis scripts and all simulation outputs for the paper 'Four-State Soft Link Signalling for Link-State Routing in UAV Swarms: Design and Evaluation'. Version 2.2.0: pre-submission checks (stage 14): re-tuning of the soft-signal methods on ten training seeds, ablation of the miss-count rule (4S-MC), 4S-MC in stress, air-to-air and group-mobility scenarios, non-linearised lifetime bound, main grid and ns-3 core runs with the ten-seed selections, AFAR cross-validation with the four-miss timeout. Numbers: paper/stats_v2.py and paper/stats_stage12.py; figures: paper/figures/make_figures_v2.py.",
   "creators": [
     {
       "name": "Abdirayimov, Renat",
@@ -24,5 +24,5 @@
       "scheme": "doi"
     }
   ],
-  "version": "2.1.0"
+  "version": "2.2.0"
 }

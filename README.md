@@ -4,7 +4,7 @@ Research code for a journal paper and the PhD dissertation of **Renat Abdirayimo
 (specialty 05.04.01, Tashkent University of Information Technologies named after Muhammad al-Khwarizmi).
 
 > **Status:** v2.0.0 — extended experiments (stages 10 and 11). Code, data and all results are public
-> (MIT; data CC BY 4.0) and archived on Zenodo: [10.5281/zenodo.24885044](https://doi.org/10.5281/zenodo.24885044) (v2.0.0).
+> (MIT; data CC BY 4.0) and archived on Zenodo: [10.5281/zenodo.24850758](https://doi.org/10.5281/zenodo.24850758) (v2.0.0).
 
 ---
 
