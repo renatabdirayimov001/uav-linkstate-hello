@@ -78,6 +78,7 @@ def main():
         meths = {
             "Timeout k=2": lambda: TimeoutEstimator(2, 1.0),
             "Timeout k=3": lambda: TimeoutEstimator(3, 1.0),
+            "Timeout k=4": lambda: TimeoutEstimator(4, 1.0),
             "Timeout k=5": lambda: TimeoutEstimator(5, 1.0),
             "RFC 3626 hysteresis": lambda: Rfc3626HysteresisEstimator(t_fixed=1.0),
             "Proposed, T=1 s": lambda: FourStateEstimator(th, r, t_fixed=1.0, **prm),
