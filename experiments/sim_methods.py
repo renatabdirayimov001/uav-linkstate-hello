@@ -163,6 +163,7 @@ S12_DEFAULTS = {
     "RFC 3626 + soft penalties": dict(scaling=0.5, penalty=1.5),
     "NHDP + DAT metric": dict(k=3),
     "Kalman three-stage": dict(k=2, penalty=1.5),
+    "Proposed (fixed T = 1 s)": dict(penalty=1.5),
 }
 # tuning grids (training seeds 100-102, same objective as all other baselines)
 S12_GRID = {
@@ -170,6 +171,8 @@ S12_GRID = {
     "RFC 3626 + soft penalties": [dict(scaling=s, penalty=p) for s in (0.3, 0.5, 0.7) for p in (1.5, 3.0)],
     "NHDP + DAT metric": [dict(k=k) for k in (2, 3, 4)],
     "Kalman three-stage": [dict(k=k, penalty=p) for k in (2, 3) for p in (1.5, 3.0)],
+    # the proposed method's own Degrading penalty, tuned on the same grid (it was fixed at 1.5)
+    "Proposed (fixed T = 1 s)": [dict(penalty=p) for p in (1.2, 1.5, 2.0, 3.0)],
 }
 
 
@@ -201,6 +204,8 @@ def stage12_baseline(name, **kw):
         k = kw["k"]
         return dict(factory=lambda th, r: KalmanThreeStageEstimator(th, k=k, t_fixed=1.0),
                     proactive=True, degrading_penalty=pen)
+    if name == "Proposed (fixed T = 1 s)":
+        return proposed_v2(proposed_params(), adaptive=False, penalty=pen)
     raise KeyError(name)
 
 
@@ -209,7 +214,11 @@ def stage12_methods(prm=None):
     and the estimator ablation with the calibrated bound."""
     prm = prm or proposed_params()
     s12 = stage12_params()
-    m = {name: stage12_baseline(name, **s12[name]) for name in S12_DEFAULTS}
+    m = {name: stage12_baseline(name, **s12[name]) for name in S12_DEFAULTS
+         if not name.startswith("Proposed")}
+    pen = s12["Proposed (fixed T = 1 s)"]["penalty"]
+    m["Proposed (fixed T = 1 s), tuned penalty"] = proposed_v2(prm, adaptive=False, penalty=pen)
+    m["Proposed (adaptive T), tuned penalty"] = proposed_v2(prm, adaptive=True, penalty=pen)
     m["Fixed HELLO 1 s (k = 3)"] = timeout(k=3, t=1.0)
     m["Fixed HELLO 1 s (k = 4)"] = timeout(k=4, t=1.0)
     P = lambda p=prm, **kw: proposed_v2(p, adaptive=False, **kw)   # noqa: E731

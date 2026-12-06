@@ -58,8 +58,12 @@ def fair_methods():
     ts = prm.get("Timeout + soft penalties", dict(k=2, penalty=1.5))
     ka = prm.get("Kalman three-stage", dict(k=2, penalty=1.5))
     da = prm.get("NHDP + DAT metric", dict(k=3))
-    return [f"TimeoutSoft_k{ts['k']}_p{ts['penalty']:g}", f"Kalman_k{ka['k']}_p{ka['penalty']:g}",
-            f"DAT_k{da['k']}"]
+    pp = prm.get("Proposed (fixed T = 1 s)", dict(penalty=1.5))["penalty"]
+    out = [f"TimeoutSoft_k{ts['k']}_p{ts['penalty']:g}", f"Kalman_k{ka['k']}_p{ka['penalty']:g}",
+           f"DAT_k{da['k']}"]
+    if pp != 1.5:      # the proposed method with its tuned Degrading penalty
+        out += [f"Proposed_fixed1_pen{pp:g}", f"Proposed_adaptive_pen{pp:g}"]
+    return out
 
 
 def jobs_for(part, seeds):

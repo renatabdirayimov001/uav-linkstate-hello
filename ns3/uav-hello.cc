@@ -548,6 +548,25 @@ REff()
     return std::pow(10.0, (g.ptx - g.noise - g.snr50 - g.pl0) / (10 * g.nExp));
 }
 
+static Method MakeMethod(const std::string& key);
+
+// "<method>_pen<x>": any method with its Degrading penalty set to x (stage 12 tuning)
+static Method
+MakeMethodWithPenalty(const std::string& key)
+{
+    size_t p = key.find("_pen");
+    if (p == std::string::npos)
+    {
+        return MakeMethod(key);
+    }
+    Method m = MakeMethod(key.substr(0, p));
+    m.degradingPenalty = std::stod(key.substr(p + 4));
+    std::ostringstream nm;
+    nm << m.name << ", penalty " << m.degradingPenalty;
+    m.name = nm.str();
+    return m;
+}
+
 static Method
 MakeMethod(const std::string& key)
 {
@@ -1664,7 +1683,7 @@ main(int argc, char* argv[])
     }
 
     g.area = 1000.0 * std::sqrt(g.nUav / 10.0);
-    gMethod = MakeMethod(g.method);
+    gMethod = MakeMethodWithPenalty(g.method);
     if (g.terrain == "mountain")
     {
         gTerrain.Load(g.terrainFile);

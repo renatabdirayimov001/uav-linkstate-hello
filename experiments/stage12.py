@@ -12,6 +12,8 @@ skipped on restart):
   main   180-scenario grid: the four tuned baselines above and the Fixed 1 s timeout with
          k = 3 and k = 4 (per-scenario best k = oracle-tuned timeout); paired with the
          stage-10 runs of the same seeds
+  pen    the proposed method with its Degrading penalty tuned on the same grid (T = 1 s and
+         adaptive), so that every soft-signal method has a tuned penalty
   abl    estimator ablation with the calibrated bound (N = 20/30, 10/20 m/s, both terrains,
          10 seeds = 80 paired runs per variant)
 """
@@ -80,7 +82,11 @@ def part_jobs(part, seeds):
     from sim_methods import S12_DEFAULTS, stage12_methods
     if part == "main":
         sc = s10.grid((10, 20, 30), (5, 10, 20))
-        meths = list(S12_DEFAULTS) + ["Fixed HELLO 1 s (k = 3)", "Fixed HELLO 1 s (k = 4)"]
+        meths = [m for m in S12_DEFAULTS if not m.startswith("Proposed")] + \
+            ["Fixed HELLO 1 s (k = 3)", "Fixed HELLO 1 s (k = 4)"]
+    elif part == "pen":
+        sc = s10.grid((10, 20, 30), (5, 10, 20))
+        meths = ["Proposed (fixed T = 1 s), tuned penalty", "Proposed (adaptive T), tuned penalty"]
     elif part == "abl":
         sc = s10.grid((20, 30), (10, 20))
         meths = [m for m in stage12_methods() if m.startswith("Abl2:")]
@@ -92,7 +98,7 @@ def part_jobs(part, seeds):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", choices=["tune", "main", "abl", "all"], default="all")
+    ap.add_argument("--part", choices=["tune", "main", "abl", "pen", "all"], default="all")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--workers", type=int, default=max(1, os.cpu_count() - 1))
     args = ap.parse_args()
@@ -103,7 +109,7 @@ def main():
         train, test = [100], [0]
     if not os.path.exists(s10.DEM):
         print(f"WARNING: {s10.DEM} not found - mountain runs will fail.")
-    parts = ["tune", "main", "abl"] if args.part == "all" else [args.part]
+    parts = ["tune", "main", "abl", "pen"] if args.part == "all" else [args.part]
     t0 = time.time()
     for p in parts:
         print(f"\n### part: {p}", flush=True)

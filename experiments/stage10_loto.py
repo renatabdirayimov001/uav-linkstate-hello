@@ -57,7 +57,7 @@ def main():
         test = [k for k in flights if k[0] == held]
         th, r = S.calibrate(data[data.team != held])
         ref = summary(*zip(*[evaluate(flights[k], lambda: TimeoutEstimator(3, 1.0)) for k in train]))
-        best, best_any = None, None
+        best, best_any, best_eq = None, None, None
         for prm in configs:
             mk = lambda prm=prm: FourStateEstimator(th, r, t_fixed=1.0, **prm)  # noqa: E731
             s = summary(*zip(*[evaluate(flights[k], mk) for k in train]))
@@ -66,16 +66,25 @@ def main():
                 best_any = (prm, s)
             if base_ok and s["wrong"] <= 1.0 and (best is None or s["fa"] < best[1]["fa"]):
                 best = (prm, s)
+            # wrongly-down matched: no more recovered time marked down than the k = 3 timeout
+            if base_ok and s["wrong"] <= ref["wrong"] and (best_eq is None or s["fa"] < best_eq[1]["fa"]):
+                best_eq = (prm, s)
         sel = best or best_any or (configs[0], None)
         prm = sel[0]
         print(f"held-out team {held}: selected {prm} (wrongly-down limit "
               f"{'met' if best else 'dropped'})", flush=True)
+        prm_eq = (best_eq or sel)[0]
+        print(f"   wrongly-down matched selection: {prm_eq} "
+              f"({'feasible' if best_eq else 'infeasible, main selection used'})", flush=True)
         meths = {
             "Timeout k=2": lambda: TimeoutEstimator(2, 1.0),
             "Timeout k=3": lambda: TimeoutEstimator(3, 1.0),
             "Timeout k=5": lambda: TimeoutEstimator(5, 1.0),
             "RFC 3626 hysteresis": lambda: Rfc3626HysteresisEstimator(t_fixed=1.0),
             "Proposed, T=1 s": lambda: FourStateEstimator(th, r, t_fixed=1.0, **prm),
+            "Proposed, adaptive": lambda: FourStateEstimator(th, r, adaptive=True, **prm),
+            "Proposed, T=1 s, wrongly-down matched":
+                lambda: FourStateEstimator(th, r, t_fixed=1.0, **prm_eq),
         }
         for k in test:
             for name, mk in meths.items():
@@ -101,11 +110,13 @@ def main():
         wrong_pct=(x.wrong_pct * x.dur).sum() / x.dur.sum())))
     print(agg.round(3).to_string())
     ref = df[df.method == "Timeout k=3"].set_index("flight")
-    for m in ("Proposed, T=1 s", "RFC 3626 hysteresis", "Timeout k=2"):
+    for m in ("Proposed, T=1 s", "Proposed, T=1 s, wrongly-down matched", "Proposed, adaptive",
+              "RFC 3626 hysteresis", "Timeout k=2"):
         x = df[df.method == m].set_index("flight").loc[ref.index]
         print(f"{m} vs k=3: FA lower in {(x.fa_per_min < ref.fa_per_min).sum()}/{len(x)} flights, "
               f"p = {wilcoxon(x.fa_per_min, ref.fa_per_min).pvalue:.3g}; "
-              f"mean FA ratio {x.fa_per_min.sum() / ref.fa_per_min.sum():.3f}")
+              f"mean FA ratio {x.fa_per_min.sum() / ref.fa_per_min.sum():.3f}; wrongly down "
+              f"lower in {(x.wrong_pct < ref.wrong_pct).sum()}/{len(x)}")
 
 
 if __name__ == "__main__":
