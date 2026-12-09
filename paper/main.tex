@@ -23,6 +23,7 @@
 \newtheorem{definition}{Definition}%
 
 \raggedbottom
+\AtBeginDocument{\hypersetup{bookmarksdepth=2}}
 
 \newcommand{\LET}{\mathrm{LET}}
 \newcommand{\Llow}{L_{\mathrm{low}}}
@@ -482,12 +483,12 @@ LET-CDF & 0.969 & 107.7 & 161.0 & 2.87 & 1.56 & 1.01 & 13.1 & 19.0 \\
 ABNT style & 0.985 & 136.5 & 181.2 & 1.25 & 0.55 & 0.99 & 4.6 & 16.7 \\
 \midrule
 \XL{}, adaptive (local) & 0.968 & 72.2 & 119.6 & 2.90 & 0.97 & 1.60 & 8.5 & 20.8 \\
-\XL{}, adaptive (requested)$^{a}$ & 0.967 & 80.4 & 127.8 & 3.03 & 0.97 & 1.55 & 8.4 & 19.5 \\
+\XL{}, adaptive (requested)$^{\mathrm{a}}$ & 0.967 & 80.4 & 127.8 & 3.03 & 0.97 & 1.55 & 8.4 & 19.5 \\
 \XL{}, $T=1$\,s & 0.972 & 98.0 & 145.1 & 2.39 & 0.81 & 1.05 & 7.1 & 20.7 \\
 \MC{} & 0.983 & 110.2 & 163.9 & 1.43 & 1.42 & 0.67 & 12.4 & 17.1 \\
 \botrule
 \end{tabular*}
-\footnotetext[a]{Run with $\pi_d = 1.5$.}
+\par\vspace{2pt}{\footnotesize\noindent$^{\mathrm{a}}$\,Run with $\pi_d = 1.5$.\par}
 \end{table*}
 
 \begin{figure*}[t]
@@ -510,9 +511,9 @@ Simulator & Scenarios & $n$ & $\Delta$PDR (pp) & $p$ \\
 Python & main grid, local & 120 & $+0.36$ [$-0.11$, 0.80] & 0.043 \\
 Python & main grid, requested & 120 & $+0.20$ [$-0.21$, 0.60] & 0.33 \\
 Python & local, no early degrade in curve & 120 & $+0.52$ [0.07, 0.94] & $1.6\times10^{-4}$ \\
-Python & air-to-air (3 settings)$^{a}$ & 120 & $+0.10$ [$-0.30$, 0.49] & 0.29 \\
-Python & group mobility, flat$^{a}$ & 60 & $-0.29$ [$-0.83$, 0.25] & 0.41 \\
-Python & group mobility, mountain$^{a}$ & 60 & $+0.55$ [$-2.71$, 4.26] & 0.72 \\
+Python & air-to-air (3 settings)$^{\mathrm{a}}$ & 120 & $+0.10$ [$-0.30$, 0.49] & 0.29 \\
+Python & group mobility, flat$^{\mathrm{a}}$ & 60 & $-0.29$ [$-0.83$, 0.25] & 0.41 \\
+Python & group mobility, mountain$^{\mathrm{a}}$ & 60 & $+0.55$ [$-2.71$, 4.26] & 0.72 \\
 \midrule
 ns-3 & core, all eight scenarios & 160 & $+0.21$ [0.04, 0.37] & 0.010 \\
 ns-3 & core, flat & 80 & $+0.22$ & 0.028 \\
@@ -522,7 +523,7 @@ ns-3 & 8 sources, 4--16 pkt/s & 80 & $+0.17$ [0.09, 0.26] & $4.1\times10^{-4}$ \
 ns-3 & group mobility & 80 & $-0.05$ [$-0.26$, 0.18] & 0.36 \\
 \botrule
 \end{tabular*}
-\footnotetext[a]{Requested-interval variant against the curve without early degrade ($T = 1$, 1.5, 2, 3\,s).}
+\par\vspace{2pt}{\footnotesize\noindent$^{\mathrm{a}}$\,Requested-interval variant against the curve without early degrade ($T = 1$, 1.5, 2, 3\,s).\par}
 \end{table*}
 
 \begin{figure*}[t]
